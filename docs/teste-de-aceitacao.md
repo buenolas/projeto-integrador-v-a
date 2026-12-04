@@ -13,8 +13,10 @@ mudar. O resultado vai para o relatório (cartão R05, do João Vitor).
 ## Antes de começar
 
 1. Instalar o APK e abrir o app uma vez.
-2. Cadastrar os dados de exemplo (cartão Q01) ou, pelo menos, 3 produtos e
-   2 clientes. Deixe um produto com estoque abaixo do mínimo.
+2. Na tela inicial, tocar em **Abrir demonstração com dados fictícios** e
+   confirmar (cartão Q01). O teste inteiro acontece nesse ambiente: ele já tem
+   10 produtos (2 com estoque baixo) e 5 clientes, e não mexe nos dados
+   normais do app.
 3. Explicar ao ferragista: "Estamos testando o app, não você. Pode falar em
    voz alta o que está pensando, e se algo for difícil, a culpa é do app."
 4. Durante as tarefas, **não ajudar**, a não ser que ele trave por mais de
@@ -26,12 +28,12 @@ Peça uma tarefa de cada vez, com as palavras do dia a dia dele.
 
 | # | Peça ao ferragista | Conseguiu sozinho? | Tempo | Observação |
 |---|---|---|---|---|
-| 1 | "Cadastre um produto novo que chegou hoje: uma trena de 5 metros, código TRN-5, vendida a R$ 24,90, com 10 unidades." | ( ) sim ( ) com ajuda ( ) não | | |
-| 2 | "Ache o martelo na lista." (use um produto de exemplo) | ( ) sim ( ) com ajuda ( ) não | | |
+| 1 | "Cadastre um produto novo que chegou hoje: um nível de alumínio de 40 cm, código NIV-40, vendido a R$ 34,90, com 10 unidades." | ( ) sim ( ) com ajuda ( ) não | | |
+| 2 | "Ache o martelo na lista." (Martelo de unha 27 mm, da demonstração) | ( ) sim ( ) com ajuda ( ) não | | |
 | 3 | "O preço do martelo subiu para R$ 42,00. Atualize." | ( ) sim ( ) com ajuda ( ) não | | |
-| 4 | "Chegaram 20 unidades do cimento. Registre a entrada." | ( ) sim ( ) com ajuda ( ) não | | |
-| 5 | "Você vendeu 3 trenas. Registre a saída." | ( ) sim ( ) com ajuda ( ) não | | |
-| 6 | "Quais produtos você precisa comprar de novo?" (tela Estoque baixo) | ( ) sim ( ) com ajuda ( ) não | | |
+| 4 | "Chegaram 20 fitas isolantes. Registre a entrada." | ( ) sim ( ) com ajuda ( ) não | | |
+| 5 | "Você vendeu 3 níveis. Registre a saída." | ( ) sim ( ) com ajuda ( ) não | | |
+| 6 | "Quais produtos você precisa comprar de novo?" (tela Estoque baixo: extensão elétrica e silicone) | ( ) sim ( ) com ajuda ( ) não | | |
 | 7 | "Cadastre um cliente: Construtora Exemplo, telefone (62) 98888-7777." | ( ) sim ( ) com ajuda ( ) não | | |
 | 8 | "Ache esse cliente pelo telefone." | ( ) sim ( ) com ajuda ( ) não | | |
 | 9 | "Anote que esse cliente compra fiado." (campo Observações) | ( ) sim ( ) com ajuda ( ) não | | |

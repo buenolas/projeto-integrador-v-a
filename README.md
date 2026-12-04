@@ -19,7 +19,8 @@ PUC Goiás, feito com a metodologia **XP (Extreme Programming)**.
 | João Vitor Bueno | Relatório e vídeo de apresentação |
 
 Quadro Kanban do projeto (cartões, iterações e responsáveis):
-https://github.com/users/HugoCMoises/projects/1
+https://github.com/users/buenolas/projects/1 (também na aba **Projects** do
+repositório)
 
 ## O que o app faz
 
@@ -32,6 +33,19 @@ https://github.com/users/HugoCMoises/projects/1
   com os produtos que precisam de reposição.
 - **Validações:** campos obrigatórios, preços e quantidades sem valores
   negativos, código de produto sem repetição, telefone com DDD e e-mail válido.
+
+### Demonstração com dados fictícios
+
+Na tela inicial, **Abrir demonstração com dados fictícios** pede confirmação e
+abre um ambiente separado em `caderno_do_balcao_demonstracao.db`. Esse banco
+recebe 10 produtos (2 deles com estoque baixo, para a tela de reposição ter o
+que mostrar) e 5 clientes de exemplo; o SQLite principal não é lido nem
+alterado. Códigos `DEMO-P` e pares nome/telefone já existentes no banco de
+demonstração são ignorados, sem atualização nem exclusão. Preços ficam em
+centavos e estoques em unidades inteiras. Os telefones são claramente fictícios
+e os e-mails usam o domínio reservado `.test`. A ação pode ser repetida para
+completar uma carga parcial. É esse ambiente que o vídeo e o teste com o
+ferragista usam.
 
 ## Requisitos
 
@@ -79,14 +93,6 @@ flutter analyze
 flutter test
 ```
 
-Na tela inicial, **Abrir demonstracao com dados ficticios** pede confirmacao e
-abre um ambiente separado em `caderno_do_balcao_demonstracao.db`. Esse banco
-recebe 10 produtos e 5 clientes de exemplo; o SQLite principal nao e lido nem
-alterado. Codigos `DEMO-P` e pares nome/telefone ja existentes no banco demo sao
-ignorados, sem atualizacao ou exclusao. Precos ficam em centavos e estoques em
-unidades inteiras. Os telefones sao claramente ficticios e os e-mails usam o
-dominio reservado `.test`. A acao pode ser repetida para completar carga parcial.
-
 Os testes do app incluem:
 
 | Arquivo | O que verifica |
@@ -94,7 +100,8 @@ Os testes do app incluem:
 | `validadores_test.dart`, `formatos_test.dart` | Regras dos campos, dinheiro em reais e centavos, datas, busca sem acento |
 | `formularios_test.dart` | Formulários de produto e cliente: obrigatórios, negativos, e-mail, edição |
 | `dialogos_busca_test.dart` | Confirmação de exclusão, quantidade de estoque e campo de busca |
-| `home_page_test.dart`, `widget_test.dart` | Tela inicial, tema e navegação |
+| `home_page_test.dart`, `widget_test.dart` | Tela inicial, tema, navegação e abertura da demonstração |
+| `dados_demonstracao_test.dart`, `dados_demonstracao_sqlite_test.dart` | Carga dos exemplos: quantidades, estoque baixo, repetição sem duplicar e banco separado |
 | `produtos_fluxo_test.dart`, `clientes_fluxo_test.dart` | Fluxos completos, do cadastro à exclusão, como o usuário faria |
 | `integracao_sqlite_test.dart` | O que as telas gravam é aceito pelo SQLite real |
 
@@ -105,8 +112,9 @@ O teste de aceitação com o dono da ferragem segue o roteiro em
 
 ```
 lib/
-  main.dart                  abre o banco e entrega os repositórios às telas
+  main.dart                  abre o banco (e o da demonstração) e entrega os repositórios às telas
   tema.dart                  cores e estilo do app (laranja e grafite)
+  dados_demonstracao.dart    10 produtos e 5 clientes fictícios da demonstração
   data/
     ferragista_database.dart cria o DatabaseHelper com o sqflite do Android
   pages/

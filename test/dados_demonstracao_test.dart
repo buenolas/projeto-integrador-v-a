@@ -1,4 +1,5 @@
 import 'package:caderno_do_balcao/dados_demonstracao.dart';
+import 'package:caderno_do_balcao/utils/formatos.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ferragista_dominio/cliente.dart';
 import 'package:ferragista_dominio/insercao.dart';
@@ -35,6 +36,27 @@ void main() {
     },
   );
 
+  test('traz produtos com estoque baixo para a tela de reposição', () async {
+    final produtos = ProdutosEmMemoria();
+    await carregarDadosDemonstracao(
+      produtos: produtos,
+      clientes: ClientesEmMemoria(),
+    );
+
+    final baixos = (await produtos.listar())
+        .where(
+          (p) => Formatos.estoqueBaixo(
+            quantidade: p.quantidade,
+            minimo: p.estoqueMinimo,
+          ),
+        )
+        .map((p) => p.codigo)
+        .toSet();
+
+    // Dois itens bastam para mostrar a tela sem esconder o resto da lista.
+    expect(baixos, {'DEMO-P007', 'DEMO-P010'});
+  });
+
   test('nao altera registros existentes e e idempotente', () async {
     final produtos = ProdutosEmMemoria();
     final clientes = ClientesEmMemoria();
@@ -45,7 +67,7 @@ void main() {
       quantidade: 7,
     );
     const clienteExistente = Cliente(
-      nome: 'Cliente Demonstracao 01',
+      nome: 'Cliente Demonstração 01',
       telefone: '00000000001',
       observacoes: 'Registro anterior',
     );

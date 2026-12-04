@@ -38,11 +38,11 @@ class _HomePageState extends State<HomePage> {
     final confirmado = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Abrir ambiente de demonstracao?'),
+        title: const Text('Abrir ambiente de demonstração?'),
         content: const Text(
           'Este ambiente usa um arquivo SQLite separado com 10 produtos e 5 '
-          'clientes ficticios. Ele nao le nem altera os dados do aplicativo. '
-          'Exemplos ja carregados nele serao ignorados.',
+          'clientes fictícios. Ele não lê nem altera os dados do aplicativo. '
+          'Exemplos já carregados nele serão ignorados.',
         ),
         actions: [
           TextButton(
@@ -51,7 +51,7 @@ class _HomePageState extends State<HomePage> {
           ),
           FilledButton(
             onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('Abrir demonstracao'),
+            child: const Text('Abrir demonstração'),
           ),
         ],
       ),
@@ -65,14 +65,18 @@ class _HomePageState extends State<HomePage> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text(
-            'Ambiente demonstrativo encerrado. Dados principais preservados.',
+            'Demonstração encerrada. Seus dados não foram alterados.',
           ),
         ),
       );
-    } catch (erro) {
+    } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Nao foi possivel carregar exemplos: $erro')),
+        const SnackBar(
+          content: Text(
+            'Não foi possível abrir a demonstração. Tente de novo.',
+          ),
+        ),
       );
     } finally {
       if (mounted) setState(() => _carregandoDemonstracao = false);
@@ -85,7 +89,7 @@ class _HomePageState extends State<HomePage> {
 
     return Scaffold(
       appBar: widget.modoDemonstracao
-          ? AppBar(title: const Text('Demonstracao com dados ficticios'))
+          ? AppBar(title: const Text('Demonstração com dados fictícios'))
           : null,
       body: SafeArea(
         child: Center(
@@ -156,13 +160,13 @@ class _HomePageState extends State<HomePage> {
                       icon: const Icon(Icons.science_outlined),
                       label: Text(
                         _carregandoDemonstracao
-                            ? 'Abrindo demonstracao...'
-                            : 'Abrir demonstracao com dados ficticios',
+                            ? 'Abrindo demonstração...'
+                            : 'Abrir demonstração com dados fictícios',
                       ),
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      'Usa um banco separado; nao mistura amostras com seus dados.',
+                      'Usa um banco separado; não mistura os exemplos com seus dados.',
                       textAlign: TextAlign.center,
                       style: textos.bodySmall,
                     ),
