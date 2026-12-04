@@ -1,0 +1,12 @@
+name: ferragista_dominio
+description: Modelos do CRUD da ferragista.
+publish_to: none
+version: 0.1.0
+environment:
+  sdk: ^3.4.0
+dependencies:
+  sqflite_common: ^2.5.0
+dev_dependencies:
+  sqflite_common_ffi: ^2.3.0
+  lints: ^4.0.0
+  test: ^1.25.0
