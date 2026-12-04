@@ -20,10 +20,10 @@ void main() {
 
   setUpAll(() async {
     sqfliteFfiInit();
-    diretorio = await Directory.systemTemp.createTemp('q01-demonstracao-');
   });
 
   setUp(() async {
+    diretorio = await Directory.systemTemp.createTemp('q01-demonstracao-');
     helperPrincipal = DatabaseHelper(factory: databaseFactoryFfiNoIsolate);
     helperDemo = DatabaseHelper(factory: databaseFactoryFfiNoIsolate);
     produtosPrincipais = ProdutosSqlite(
@@ -61,9 +61,8 @@ void main() {
   tearDown(() async {
     await helperPrincipal.close();
     await helperDemo.close();
+    await diretorio.delete(recursive: true);
   });
-
-  tearDownAll(() async => diretorio.delete(recursive: true));
 
   test('grava e repete exemplos so no arquivo separado', () async {
     final primeira = await carregarDadosDemonstracao(
@@ -100,5 +99,124 @@ void main() {
     );
     expect(await produtosDemo.listar(), hasLength(10));
     expect(await clientesDemo.listar(), hasLength(5));
+  });
+
+  test('reabrir banco antigo nao duplica clientes ficticios legados', () async {
+    final caminhoLegado = p.join(
+      diretorio.path,
+      'legado',
+      nomeBancoDemonstracao,
+    );
+    await Directory(p.dirname(caminhoLegado)).create();
+    produtosDemo = ProdutosSqlite(helper: helperDemo, path: caminhoLegado);
+    clientesDemo = ClientesSqlite(helper: helperDemo, path: caminhoLegado);
+
+    for (var numero = 1; numero <= 10; numero++) {
+      final codigo = 'DEMO-P${numero.toString().padLeft(3, '0')}';
+      await produtosDemo.inserir(
+        Produto(
+          codigo: codigo,
+          nome: 'Produto ficticio legado $numero',
+          precoCentavos: 100,
+          quantidade: 1,
+        ),
+      );
+    }
+    expect(await produtosDemo.listar(), hasLength(10));
+    for (var numero = 1; numero <= 5; numero++) {
+      await clientesDemo.inserir(
+        Cliente(
+          nome: 'Cliente Demonstracao ${numero.toString().padLeft(2, '0')}',
+          telefone: '0000000000$numero',
+        ),
+      );
+    }
+    await clientesDemo.inserir(
+      const Cliente(
+        nome: 'Contato ficticio personalizado',
+        telefone: '00000000199',
+      ),
+    );
+
+    final carga = await carregarDadosDemonstracao(
+      produtos: produtosDemo,
+      clientes: clientesDemo,
+    );
+    expect(carga.clientesAdicionados, 0);
+    final clientesAposCarga = await clientesDemo.listar();
+    expect(clientesAposCarga, hasLength(6));
+    for (var numero = 1; numero <= 5; numero++) {
+      final telefone = '0000000000$numero';
+      final nomeLegado =
+          'Cliente Demonstracao ${numero.toString().padLeft(2, '0')}';
+      expect(
+        clientesAposCarga
+            .singleWhere((r) => r.cliente.telefone == telefone)
+            .cliente
+            .nome,
+        nomeLegado,
+      );
+    }
+    expect(
+      clientesAposCarga.map((r) => r.cliente.nome),
+      contains('Contato ficticio personalizado'),
+    );
+    expect((await clientesPrincipais.listar()), hasLength(1));
+
+    await helperDemo.close();
+    helperDemo = DatabaseHelper(factory: databaseFactoryFfiNoIsolate);
+    produtosDemo = ProdutosSqlite(helper: helperDemo, path: caminhoLegado);
+    clientesDemo = ClientesSqlite(helper: helperDemo, path: caminhoLegado);
+
+    final reentrada = await carregarDadosDemonstracao(
+      produtos: produtosDemo,
+      clientes: clientesDemo,
+    );
+    expect(reentrada.clientesAdicionados, 0);
+    final clientesReabertos = await clientesDemo.listar();
+    expect(clientesReabertos, hasLength(6));
+    for (var numero = 1; numero <= 5; numero++) {
+      final telefone = '0000000000$numero';
+      expect(
+        clientesReabertos
+            .singleWhere((r) => r.cliente.telefone == telefone)
+            .cliente
+            .nome,
+        'Cliente Demonstracao ${numero.toString().padLeft(2, '0')}',
+      );
+    }
+    expect((await clientesPrincipais.listar()), hasLength(1));
+  });
+
+  test('alias legado exige o par exato de nome e telefone', () async {
+    final caminhoLegado = p.join(
+      diretorio.path,
+      'quase-legado',
+      nomeBancoDemonstracao,
+    );
+    await Directory(p.dirname(caminhoLegado)).create();
+    produtosDemo = ProdutosSqlite(helper: helperDemo, path: caminhoLegado);
+    clientesDemo = ClientesSqlite(helper: helperDemo, path: caminhoLegado);
+
+    for (var numero = 1; numero <= 5; numero++) {
+      final nome = numero == 3
+          ? 'Cliente Demonstracao extra 03'
+          : 'Cliente Demonstracao ${numero.toString().padLeft(2, '0')}';
+      final telefone = numero == 2 ? '00000000902' : '0000000000$numero';
+      await clientesDemo.inserir(Cliente(nome: nome, telefone: telefone));
+    }
+
+    final carga = await carregarDadosDemonstracao(
+      produtos: produtosDemo,
+      clientes: clientesDemo,
+    );
+    expect(carga.clientesAdicionados, 2);
+    expect(await clientesDemo.listar(), hasLength(7));
+    expect(
+      (await clientesDemo.listar())
+          .map((r) => r.cliente.telefone)
+          .where((telefone) => telefone == '00000000902'),
+      ['00000000902'],
+    );
   });
 }
