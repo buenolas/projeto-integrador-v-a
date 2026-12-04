@@ -20,6 +20,10 @@ Future<void> main() async {
     'caderno_do_balcao.db',
   );
 
+  // O guia pede para fechar o banco ao encerrar a camada de dados: fecha
+  // quando o sistema encerra o app.
+  AppLifecycleListener(onDetach: helper.close);
+
   runApp(
     CadernoDoBalcaoApp(
       produtos: ProdutosSqlite(helper: helper, path: arquivo),

@@ -4,9 +4,11 @@ import 'package:ferragista_dominio/produto.dart';
 import 'package:ferragista_dominio/sqlite_repositories.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+// DatabaseException vem do sqflite_common, já exportado pelo sqflite_ffi.
 
 import 'package:caderno_do_balcao/utils/formatos.dart';
 import 'package:caderno_do_balcao/utils/validadores.dart';
+import 'package:caderno_do_balcao/widgets/mensagens.dart';
 
 /// Contrato entre as telas (Hugo) e o banco SQLite (Lucas).
 ///
@@ -105,6 +107,58 @@ void main() {
         ),
       ),
     );
+  });
+
+  test('valor recusado pelas regras da tabela vira uma frase clara', () async {
+    final db = await helper.open(path: inMemoryDatabasePath);
+    Object? erro;
+    try {
+      await db.insert('produtos', {
+        'codigo': 'NEG-1',
+        'nome': 'Negativo',
+        'preco_venda_centavos': -1,
+        'quantidade': 1,
+      });
+    } catch (e) {
+      erro = e;
+    }
+
+    expect(erro, isA<DatabaseException>());
+    expect(
+      descreverErro(erro!),
+      'Algum valor não é aceito: confira preços e quantidades.',
+    );
+  });
+
+  test('editar para um código que já existe também mostra a mensagem certa '
+      '(e não a genérica)', () async {
+    await produtos.inserir(
+      const Produto(
+        codigo: 'PRF-6',
+        nome: 'Parafuso',
+        precoCentavos: 50,
+        quantidade: 100,
+      ),
+    );
+    await produtos.inserir(
+      const Produto(
+        codigo: 'PRG-2',
+        nome: 'Prego',
+        precoCentavos: 10,
+        quantidade: 300,
+      ),
+    );
+    final prego = (await produtos.listar(busca: 'PRG-2')).single;
+
+    Object? erro;
+    try {
+      await produtos.atualizar(prego.copyWith(codigo: 'PRF-6'));
+    } catch (e) {
+      erro = e;
+    }
+
+    expect(erro, isNotNull);
+    expect(descreverErro(erro!), 'Código de produto já cadastrado.');
   });
 
   test('excluir pelo código tira o produto do banco', () async {
