@@ -57,6 +57,14 @@ flutter build apk --release
 # o arquivo fica em build/app/outputs/flutter-apk/app-release.apk
 ```
 
+Para montar o .zip da entrega (código do último commit, APK e documentos,
+conferindo o limite de 150 MB do Lyceum):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\empacotar_entrega.ps1 -Extras "C:\caminho\Relatorio.pdf"
+# gera entrega\PI-VA_Caderno_do_Balcao.zip
+```
+
 ## Como testar
 
 ```bash
