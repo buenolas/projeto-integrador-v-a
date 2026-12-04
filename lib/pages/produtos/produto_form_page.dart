@@ -5,6 +5,7 @@ import '../../utils/formatos.dart';
 import '../../utils/validadores.dart';
 import '../../widgets/campo_texto.dart';
 import '../../widgets/mensagens.dart';
+import '../../widgets/protecao_de_saida.dart';
 
 /// Formulário de produto, para cadastro e edição (cartão P07).
 ///
@@ -105,71 +106,93 @@ class _ProdutoFormPageState extends State<ProdutoFormPage> {
     const dinheiro = TextInputType.numberWithOptions(decimal: true);
     const inteiro = TextInputType.number;
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(widget.editando ? 'Editar produto' : 'Novo produto'),
-      ),
-      body: Form(
-        key: _form,
-        child: ListView(
-          padding: const EdgeInsets.all(16),
-          children: [
-            CampoTexto(
-              controller: _codigo,
-              rotulo: 'Código *',
-              validator: (v) => Validadores.obrigatorio(v, 'o código'),
-            ),
-            CampoTexto(
-              controller: _nome,
-              rotulo: 'Nome *',
-              validator: (v) => Validadores.obrigatorio(v, 'o nome'),
-            ),
-            CampoTexto(controller: _categoria, rotulo: 'Categoria'),
-            CampoTexto(
-              controller: _precoVenda,
-              rotulo: 'Preço de venda (R\$) *',
-              teclado: dinheiro,
-              validator: (v) =>
-                  Validadores.valorNaoNegativo(v, 'o preço de venda'),
-            ),
-            CampoTexto(
-              controller: _precoCusto,
-              rotulo: 'Preço de custo (R\$)',
-              teclado: dinheiro,
-              validator: (v) => Validadores.valorNaoNegativo(
-                v,
-                'o preço de custo',
-                obrigatorio: false,
+    return ProtecaoDeSaida(
+      campos: [
+        _codigo,
+        _nome,
+        _categoria,
+        _precoVenda,
+        _precoCusto,
+        _quantidade,
+        _estoqueMinimo,
+        _fornecedor,
+      ],
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(widget.editando ? 'Editar produto' : 'Novo produto'),
+        ),
+        body: Form(
+          key: _form,
+          child: ListView(
+            padding: const EdgeInsets.all(16),
+            children: [
+              CampoTexto(
+                controller: _codigo,
+                rotulo: 'Código *',
+                maiusculas: TextCapitalization.characters,
+                validator: (v) => Validadores.obrigatorio(v, 'o código'),
               ),
-            ),
-            CampoTexto(
-              controller: _quantidade,
-              rotulo: 'Quantidade em estoque (un) *',
-              teclado: inteiro,
-              validator: (v) =>
-                  Validadores.inteiroNaoNegativo(v, 'a quantidade'),
-            ),
-            CampoTexto(
-              controller: _estoqueMinimo,
-              rotulo: 'Estoque mínimo (un)',
-              ajuda:
-                  'Com esta quantidade ou menos, o produto aparece em '
-                  '"Estoque baixo"',
-              teclado: inteiro,
-              validator: (v) => Validadores.inteiroNaoNegativo(
-                v,
-                'o estoque mínimo',
-                obrigatorio: false,
+              CampoTexto(
+                controller: _nome,
+                rotulo: 'Nome *',
+                maiusculas: TextCapitalization.sentences,
+                validator: (v) => Validadores.obrigatorio(v, 'o nome'),
               ),
-            ),
-            CampoTexto(controller: _fornecedor, rotulo: 'Fornecedor'),
-            const SizedBox(height: 8),
-            FilledButton.icon(
-              onPressed: _salvando ? null : _salvar,
-              icon: const Icon(Icons.save),
-              label: Text(_salvando ? 'Salvando...' : 'Salvar'),
-            ),
-          ],
+              CampoTexto(
+                controller: _categoria,
+                rotulo: 'Categoria',
+                maiusculas: TextCapitalization.sentences,
+              ),
+              CampoTexto(
+                controller: _precoVenda,
+                rotulo: 'Preço de venda (R\$) *',
+                teclado: dinheiro,
+                validator: (v) =>
+                    Validadores.valorNaoNegativo(v, 'o preço de venda'),
+              ),
+              CampoTexto(
+                controller: _precoCusto,
+                rotulo: 'Preço de custo (R\$)',
+                teclado: dinheiro,
+                validator: (v) => Validadores.valorNaoNegativo(
+                  v,
+                  'o preço de custo',
+                  obrigatorio: false,
+                ),
+              ),
+              CampoTexto(
+                controller: _quantidade,
+                rotulo: 'Quantidade em estoque (un) *',
+                teclado: inteiro,
+                validator: (v) =>
+                    Validadores.inteiroNaoNegativo(v, 'a quantidade'),
+              ),
+              CampoTexto(
+                controller: _estoqueMinimo,
+                rotulo: 'Estoque mínimo (un)',
+                ajuda:
+                    'Com esta quantidade ou menos, o produto aparece em '
+                    '"Estoque baixo"',
+                teclado: inteiro,
+                validator: (v) => Validadores.inteiroNaoNegativo(
+                  v,
+                  'o estoque mínimo',
+                  obrigatorio: false,
+                ),
+              ),
+              CampoTexto(
+                controller: _fornecedor,
+                rotulo: 'Fornecedor',
+                maiusculas: TextCapitalization.words,
+              ),
+              const SizedBox(height: 8),
+              FilledButton.icon(
+                onPressed: _salvando ? null : _salvar,
+                icon: const Icon(Icons.save),
+                label: Text(_salvando ? 'Salvando...' : 'Salvar'),
+              ),
+            ],
+          ),
         ),
       ),
     );

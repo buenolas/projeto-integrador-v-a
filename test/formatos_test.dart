@@ -49,6 +49,26 @@ void main() {
     });
   });
 
+  group('telefone', () {
+    test('celular com DDD (11 números) ganha parênteses e hífen', () {
+      expect(Formatos.telefone('62999991234'), '(62) 99999-1234');
+      expect(Formatos.telefone('62 99999 1234'), '(62) 99999-1234');
+    });
+
+    test('fixo com DDD (10 números)', () {
+      expect(Formatos.telefone('6232105555'), '(62) 3210-5555');
+    });
+
+    test('já formatado continua igual', () {
+      expect(Formatos.telefone('(62) 99999-1234'), '(62) 99999-1234');
+    });
+
+    test('fora do padrão aparece como foi digitado', () {
+      expect(Formatos.telefone(' 3210-5555 '), '3210-5555');
+      expect(Formatos.telefone('+55 62 99999-1234'), '+55 62 99999-1234');
+    });
+  });
+
   group('estoqueBaixo', () {
     test('é baixo quando a quantidade é menor ou igual ao mínimo', () {
       expect(Formatos.estoqueBaixo(quantidade: 3, minimo: 5), isTrue);

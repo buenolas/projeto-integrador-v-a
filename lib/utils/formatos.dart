@@ -36,6 +36,18 @@ abstract final class Formatos {
     return '${doisDigitos(local.day)}/${doisDigitos(local.month)}/${local.year}';
   }
 
+  /// Telefone com DDD para exibir: "62999991234" vira "(62) 99999-1234" e
+  /// "6232105555" vira "(62) 3210-5555". Fora desses tamanhos (por exemplo,
+  /// com +55), aparece como foi digitado. O banco guarda o que foi digitado.
+  static String telefone(String telefone) {
+    final digitos = telefone.replaceAll(RegExp(r'\D'), '');
+    if (digitos.length != 10 && digitos.length != 11) return telefone.trim();
+    final ddd = digitos.substring(0, 2);
+    final meio = digitos.substring(2, digitos.length - 4);
+    final fim = digitos.substring(digitos.length - 4);
+    return '($ddd) $meio-$fim';
+  }
+
   /// Quantidade com a unidade: "12 un", "3 kg". Sem unidade, usa "un".
   static String quantidade(int quantidade, String? unidade) {
     final u = (unidade ?? '').trim();

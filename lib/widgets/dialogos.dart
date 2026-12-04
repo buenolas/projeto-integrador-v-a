@@ -35,6 +35,35 @@ Future<bool> confirmarExclusao(
   return confirmou ?? false;
 }
 
+/// Pergunta se pode fechar um formulário com alterações não salvas.
+///
+/// Devolve `true` só se a pessoa tocar em "Descartar". "Continuar editando"
+/// ou fechar o aviso devolve `false`, e o formulário continua como estava.
+Future<bool> confirmarDescarte(BuildContext context) async {
+  final descartar = await showDialog<bool>(
+    context: context,
+    builder: (contexto) => AlertDialog(
+      title: const Text('Descartar alterações?'),
+      content: const Text('O que você digitou ainda não foi salvo.'),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(contexto).pop(false),
+          child: const Text('Continuar editando'),
+        ),
+        FilledButton(
+          style: FilledButton.styleFrom(
+            backgroundColor: Theme.of(contexto).colorScheme.error,
+            minimumSize: const Size(0, 40),
+          ),
+          onPressed: () => Navigator.of(contexto).pop(true),
+          child: const Text('Descartar'),
+        ),
+      ],
+    ),
+  );
+  return descartar ?? false;
+}
+
 /// Pede a quantidade de uma entrada ou saída de estoque (cartão E02).
 ///
 /// Aceita só número inteiro maior que zero. Devolve a quantidade, ou `null`

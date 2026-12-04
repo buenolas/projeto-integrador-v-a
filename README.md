@@ -33,6 +33,10 @@ repositório)
   com os produtos que precisam de reposição.
 - **Validações:** campos obrigatórios, preços e quantidades sem valores
   negativos, código de produto sem repetição, telefone com DDD e e-mail válido.
+- **Cuidados no balcão:** voltar de um formulário com algo digitado e não
+  salvo pergunta antes de descartar; o telefone digitado só com números
+  aparece como "(62) 99999-1234"; o teclado já abre com maiúscula nos nomes e
+  em maiúsculas no código do produto.
 
 ### Demonstração com dados fictícios
 

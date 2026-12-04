@@ -79,7 +79,11 @@ class _ClienteDetalhePageState extends State<ClienteDetalhePage> {
       body: ListView(
         padding: const EdgeInsets.symmetric(vertical: 8),
         children: [
-          LinhaInfo(icone: Icons.phone, rotulo: 'Telefone', valor: c.telefone),
+          LinhaInfo(
+            icone: Icons.phone,
+            rotulo: 'Telefone',
+            valor: Formatos.telefone(c.telefone),
+          ),
           LinhaInfo(icone: Icons.email, rotulo: 'E-mail', valor: c.email),
           LinhaInfo(
             icone: Icons.badge,

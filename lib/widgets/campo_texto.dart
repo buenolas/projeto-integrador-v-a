@@ -11,6 +11,7 @@ class CampoTexto extends StatelessWidget {
     this.teclado,
     this.validator,
     this.linhas = 1,
+    this.maiusculas = TextCapitalization.none,
   });
 
   final TextEditingController controller;
@@ -22,6 +23,10 @@ class CampoTexto extends StatelessWidget {
   /// Mais de uma linha para textos longos, como observações e endereço.
   final int linhas;
 
+  /// Maiúscula automática do teclado do celular: no início da frase
+  /// (sentences), em cada palavra (words) ou em tudo (characters).
+  final TextCapitalization maiusculas;
+
   @override
   Widget build(BuildContext context) {
     return Padding(
@@ -32,6 +37,7 @@ class CampoTexto extends StatelessWidget {
         textInputAction: linhas > 1
             ? TextInputAction.newline
             : TextInputAction.next,
+        textCapitalization: maiusculas,
         minLines: 1,
         maxLines: linhas,
         decoration: InputDecoration(
