@@ -1,5 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'pages/home_page.dart';
+import 'tema.dart';
+
 void main() {
   runApp(const CadernoDoBalcaoApp());
 }
@@ -8,9 +11,6 @@ void main() {
 ///
 /// Metáfora do XP: o app é o caderno do balcão, ou seja, o que o dono da
 /// ferragem anotava no papel agora fica no celular.
-///
-/// Por enquanto mostra só uma tela vazia (cartão G03). A tela inicial com
-/// menu entra no cartão N01.
 class CadernoDoBalcaoApp extends StatelessWidget {
   const CadernoDoBalcaoApp({super.key});
 
@@ -19,10 +19,8 @@ class CadernoDoBalcaoApp extends StatelessWidget {
     return MaterialApp(
       title: 'Caderno do Balcão',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.orange),
-      ),
-      home: const Scaffold(body: Center(child: Text('Caderno do Balcão'))),
+      theme: temaDoBalcao(),
+      home: const HomePage(),
     );
   }
 }
