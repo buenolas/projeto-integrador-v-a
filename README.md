@@ -79,6 +79,14 @@ flutter analyze
 flutter test
 ```
 
+Na tela inicial, **Abrir demonstracao com dados ficticios** pede confirmacao e
+abre um ambiente separado em `caderno_do_balcao_demonstracao.db`. Esse banco
+recebe 10 produtos e 5 clientes de exemplo; o SQLite principal nao e lido nem
+alterado. Codigos `DEMO-P` e pares nome/telefone ja existentes no banco demo sao
+ignorados, sem atualizacao ou exclusao. Precos ficam em centavos e estoques em
+unidades inteiras. Os telefones sao claramente ficticios e os e-mails usam o
+dominio reservado `.test`. A acao pode ser repetida para completar carga parcial.
+
 Os testes do app incluem:
 
 | Arquivo | O que verifica |

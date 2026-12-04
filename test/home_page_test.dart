@@ -5,6 +5,8 @@ import 'package:caderno_do_balcao/pages/clientes/clientes_lista_page.dart';
 import 'package:caderno_do_balcao/pages/home_page.dart';
 import 'package:caderno_do_balcao/pages/produtos/estoque_baixo_page.dart';
 import 'package:caderno_do_balcao/pages/produtos/produtos_lista_page.dart';
+import 'package:caderno_do_balcao/dados_demonstracao.dart';
+import 'package:ferragista_dominio/insercao.dart';
 
 import 'apoio/app_de_teste.dart';
 
@@ -41,5 +43,58 @@ void main() {
 
       expect(find.byType(HomePage), findsOneWidget);
     });
+  });
+
+  testWidgets('abre amostras em repositorios separados dos dados principais', (
+    tester,
+  ) async {
+    final produtosPrincipais = ProdutosEmMemoria();
+    final clientesPrincipais = ClientesEmMemoria();
+    final produtosDemo = ProdutosEmMemoria();
+    final clientesDemo = ClientesEmMemoria();
+    Future<void> abrirDemonstracao(BuildContext context) async {
+      await carregarDadosDemonstracao(
+        produtos: produtosDemo,
+        clientes: clientesDemo,
+      );
+      if (!context.mounted) return;
+      await Navigator.of(context).push<void>(
+        MaterialPageRoute<void>(
+          builder: (_) => HomePage(
+            produtos: produtosDemo,
+            clientes: clientesDemo,
+            modoDemonstracao: true,
+          ),
+        ),
+      );
+    }
+
+    await abrirApp(
+      tester,
+      produtos: produtosPrincipais,
+      clientes: clientesPrincipais,
+      abrirDemonstracao: abrirDemonstracao,
+    );
+
+    await tocar(tester, 'Abrir demonstracao com dados ficticios');
+    expect(find.text('Abrir ambiente de demonstracao?'), findsOneWidget);
+    expect(await produtosPrincipais.listar(), isEmpty);
+    expect(await clientesPrincipais.listar(), isEmpty);
+
+    await tocar(tester, 'Abrir demonstracao');
+    expect(find.text('Demonstracao com dados ficticios'), findsOneWidget);
+    expect(await produtosDemo.listar(), hasLength(10));
+    expect(await clientesDemo.listar(), hasLength(5));
+    expect(await produtosPrincipais.listar(), isEmpty);
+    expect(await clientesPrincipais.listar(), isEmpty);
+
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await tocar(tester, 'Abrir demonstracao com dados ficticios');
+    await tocar(tester, 'Abrir demonstracao');
+    expect(await produtosDemo.listar(), hasLength(10));
+    expect(await clientesDemo.listar(), hasLength(5));
+    expect(await produtosPrincipais.listar(), isEmpty);
+    expect(await clientesPrincipais.listar(), isEmpty);
   });
 }

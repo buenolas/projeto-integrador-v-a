@@ -1,6 +1,7 @@
 import 'package:ferragista_dominio/cliente.dart';
 import 'package:ferragista_dominio/insercao.dart';
 import 'package:ferragista_dominio/produto.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -13,6 +14,7 @@ Future<void> abrirApp(
   WidgetTester tester, {
   RepositorioProdutos? produtos,
   RepositorioClientes? clientes,
+  Future<void> Function(BuildContext context)? abrirDemonstracao,
 }) async {
   tester.view.physicalSize = const Size(1080, 3200);
   tester.view.devicePixelRatio = 2.625;
@@ -22,6 +24,7 @@ Future<void> abrirApp(
     CadernoDoBalcaoApp(
       produtos: produtos ?? ProdutosEmMemoria(),
       clientes: clientes ?? ClientesEmMemoria(),
+      abrirDemonstracao: abrirDemonstracao,
     ),
   );
   await tester.pumpAndSettle();
