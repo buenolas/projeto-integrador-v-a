@@ -4,7 +4,7 @@ import 'package:ferragista_dominio/produto.dart';
 
 const nomeBancoDemonstracao = 'caderno_do_balcao_demonstracao.db';
 
-/// Resumo da carga. Registros que ja existiam nao contam como adicionados.
+/// Resumo da carga. Registros que já existiam não contam como adicionados.
 class ResultadoCargaDemonstracao {
   const ResultadoCargaDemonstracao({
     required this.produtosAdicionados,
@@ -37,7 +37,7 @@ const _produtosFicticios = <Produto>[
   Produto(
     codigo: 'DEMO-P003',
     nome: 'Fita isolante 19 mm',
-    categoria: 'Eletrica',
+    categoria: 'Elétrica',
     precoCustoCentavos: 450,
     precoCentavos: 790,
     quantidade: 25,
@@ -45,8 +45,8 @@ const _produtosFicticios = <Produto>[
   ),
   Produto(
     codigo: 'DEMO-P004',
-    nome: 'Luva de protecao tamanho G',
-    categoria: 'Seguranca',
+    nome: 'Luva de proteção tamanho G',
+    categoria: 'Segurança',
     precoCustoCentavos: 800,
     precoCentavos: 1290,
     quantidade: 10,
@@ -72,17 +72,18 @@ const _produtosFicticios = <Produto>[
   ),
   Produto(
     codigo: 'DEMO-P007',
-    nome: 'Extensao eletrica 3 tomadas',
-    categoria: 'Eletrica',
+    nome: 'Extensão elétrica 3 tomadas',
+    categoria: 'Elétrica',
     precoCustoCentavos: 2200,
     precoCentavos: 3490,
-    quantidade: 6,
-    estoqueMinimo: 2,
+    // Abaixo do mínimo: aparece na tela Estoque baixo da demonstração.
+    quantidade: 1,
+    estoqueMinimo: 3,
   ),
   Produto(
     codigo: 'DEMO-P008',
     nome: 'Cadeado 30 mm',
-    categoria: 'Seguranca',
+    categoria: 'Segurança',
     precoCustoCentavos: 1400,
     precoCentavos: 2290,
     quantidade: 9,
@@ -100,45 +101,46 @@ const _produtosFicticios = <Produto>[
   Produto(
     codigo: 'DEMO-P010',
     nome: 'Silicone vedante 280 g',
-    categoria: 'Construcao',
+    categoria: 'Construção',
     precoCustoCentavos: 1750,
     precoCentavos: 2890,
-    quantidade: 7,
+    // No limite do mínimo: também conta como estoque baixo.
+    quantidade: 2,
     estoqueMinimo: 2,
   ),
 ];
 
 const _clientesFicticios = <Cliente>[
   Cliente(
-    nome: 'Cliente Demonstracao 01',
+    nome: 'Cliente Demonstração 01',
     telefone: '00000000001',
     email: 'cliente01@example.test',
   ),
   Cliente(
-    nome: 'Cliente Demonstracao 02',
+    nome: 'Cliente Demonstração 02',
     telefone: '00000000002',
     email: 'cliente02@example.test',
   ),
   Cliente(
-    nome: 'Cliente Demonstracao 03',
+    nome: 'Cliente Demonstração 03',
     telefone: '00000000003',
     email: 'cliente03@example.test',
   ),
   Cliente(
-    nome: 'Cliente Demonstracao 04',
+    nome: 'Cliente Demonstração 04',
     telefone: '00000000004',
     email: 'cliente04@example.test',
   ),
   Cliente(
-    nome: 'Cliente Demonstracao 05',
+    nome: 'Cliente Demonstração 05',
     telefone: '00000000005',
     email: 'cliente05@example.test',
   ),
 ];
 
-/// Insere exemplos ficticios sem modificar registros existentes.
+/// Insere exemplos fictícios sem modificar registros existentes.
 ///
-/// Codigos DEMO-P e pares de nome/telefone dos clientes identificam apenas
+/// Códigos DEMO-P e pares de nome/telefone dos clientes identificam apenas
 /// estes exemplos. Consultar antes de inserir torna chamadas repetidas
 /// idempotentes e permite completar uma carga parcial.
 Future<ResultadoCargaDemonstracao> carregarDadosDemonstracao({

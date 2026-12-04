@@ -76,13 +76,13 @@ void main() {
       abrirDemonstracao: abrirDemonstracao,
     );
 
-    await tocar(tester, 'Abrir demonstracao com dados ficticios');
-    expect(find.text('Abrir ambiente de demonstracao?'), findsOneWidget);
+    await tocar(tester, 'Abrir demonstração com dados fictícios');
+    expect(find.text('Abrir ambiente de demonstração?'), findsOneWidget);
     expect(await produtosPrincipais.listar(), isEmpty);
     expect(await clientesPrincipais.listar(), isEmpty);
 
-    await tocar(tester, 'Abrir demonstracao');
-    expect(find.text('Demonstracao com dados ficticios'), findsOneWidget);
+    await tocar(tester, 'Abrir demonstração');
+    expect(find.text('Demonstração com dados fictícios'), findsOneWidget);
     expect(await produtosDemo.listar(), hasLength(10));
     expect(await clientesDemo.listar(), hasLength(5));
     expect(await produtosPrincipais.listar(), isEmpty);
@@ -90,11 +90,31 @@ void main() {
 
     await tester.pageBack();
     await tester.pumpAndSettle();
-    await tocar(tester, 'Abrir demonstracao com dados ficticios');
-    await tocar(tester, 'Abrir demonstracao');
+    await tocar(tester, 'Abrir demonstração com dados fictícios');
+    await tocar(tester, 'Abrir demonstração');
     expect(await produtosDemo.listar(), hasLength(10));
     expect(await clientesDemo.listar(), hasLength(5));
     expect(await produtosPrincipais.listar(), isEmpty);
     expect(await clientesPrincipais.listar(), isEmpty);
+  });
+
+  testWidgets('falha ao abrir a demonstração mostra mensagem simples', (
+    tester,
+  ) async {
+    await abrirApp(
+      tester,
+      abrirDemonstracao: (_) async =>
+          throw StateError('database is locked (code 5)'),
+    );
+
+    await tocar(tester, 'Abrir demonstração com dados fictícios');
+    await tocar(tester, 'Abrir demonstração');
+
+    expect(
+      find.text('Não foi possível abrir a demonstração. Tente de novo.'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('database is locked'), findsNothing);
+    expect(find.text('Abrir demonstração com dados fictícios'), findsOneWidget);
   });
 }
