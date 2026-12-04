@@ -13,6 +13,9 @@ analyzer:
   exclude:
     - build/**
     - android/**
+    # O pacote do banco tem as próprias dependências de teste e é analisado
+    # dentro da pasta dele (cd packages/ferragista_dominio && flutter analyze).
+    - packages/**
 
 linter:
   # The lint rules applied to this project can be customized in the
