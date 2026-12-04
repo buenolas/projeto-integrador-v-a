@@ -1,3 +1,5 @@
+import 'package:ferragista_dominio/cliente.dart';
+import 'package:ferragista_dominio/produto.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -7,15 +9,12 @@ import 'package:caderno_do_balcao/tema.dart';
 
 /// Abre [formulario] por cima de uma tela vazia e devolve uma função que lê o
 /// resultado entregue pelo `Navigator.pop` ao salvar.
-Future<Map<String, Object?>? Function()> abrir(
-  WidgetTester tester,
-  Widget formulario,
-) async {
+Future<Object? Function()> abrir(WidgetTester tester, Widget formulario) async {
   tester.view.physicalSize = const Size(1080, 3200);
   tester.view.devicePixelRatio = 2.625;
   addTearDown(tester.view.reset);
 
-  Map<String, Object?>? resultado;
+  Object? resultado;
   await tester.pumpWidget(
     MaterialApp(
       theme: temaDoBalcao(),
@@ -24,9 +23,7 @@ Future<Map<String, Object?>? Function()> abrir(
           body: TextButton(
             onPressed: () async {
               resultado = await Navigator.of(context)
-                  .push<Map<String, Object?>>(
-                    MaterialPageRoute(builder: (_) => formulario),
-                  );
+                  .push(MaterialPageRoute(builder: (_) => formulario));
             },
             child: const Text('abrir'),
           ),
@@ -49,10 +46,15 @@ Future<void> salvar(WidgetTester tester) async {
 
 void main() {
   group('formulário de produto (P07)', () {
+    late List<Produto> gravados;
+    Future<void> gravar(Produto p) async => gravados.add(p);
+
+    setUp(() => gravados = []);
+
     testWidgets('não salva vazio e mostra os campos obrigatórios', (
       tester,
     ) async {
-      final resultado = await abrir(tester, const ProdutoFormPage());
+      final resultado = await abrir(tester, ProdutoFormPage(aoSalvar: gravar));
       expect(find.text('Novo produto'), findsOneWidget);
 
       await salvar(tester);
@@ -61,156 +63,180 @@ void main() {
       expect(find.text('Informe o nome.'), findsOneWidget);
       expect(find.text('Informe o preço de venda.'), findsOneWidget);
       expect(find.byType(ProdutoFormPage), findsOneWidget);
+      expect(gravados, isEmpty);
       expect(resultado(), isNull);
     });
 
     testWidgets('recusa preço e quantidade negativos', (tester) async {
-      await abrir(tester, const ProdutoFormPage());
+      await abrir(tester, ProdutoFormPage(aoSalvar: gravar));
       await preencher(tester, 'Código *', 'MRT-01');
       await preencher(tester, 'Nome *', 'Martelo');
       await preencher(tester, 'Preço de venda (R\$) *', '-5');
-      await preencher(tester, 'Quantidade em estoque *', '-1');
+      await preencher(tester, 'Quantidade em estoque (un) *', '-1');
 
       await salvar(tester);
 
       expect(find.text('O valor não pode ser negativo.'), findsNWidgets(2));
-      expect(find.byType(ProdutoFormPage), findsOneWidget);
+      expect(gravados, isEmpty);
     });
 
-    testWidgets('salva e devolve os dados no formato da tabela produtos', (
-      tester,
-    ) async {
-      final resultado = await abrir(tester, const ProdutoFormPage());
+    testWidgets('converte reais em centavos e salva o produto', (tester) async {
+      final resultado = await abrir(tester, ProdutoFormPage(aoSalvar: gravar));
       await preencher(tester, 'Código *', ' MRT-01 ');
       await preencher(tester, 'Nome *', 'Martelo de unha 27 mm');
       await preencher(tester, 'Categoria', 'Ferramentas');
       await preencher(tester, 'Preço de venda (R\$) *', '39,90');
       await preencher(tester, 'Preço de custo (R\$)', '25.5');
-      await preencher(tester, 'Quantidade em estoque *', '12');
-      await preencher(tester, 'Estoque mínimo', '3');
+      await preencher(tester, 'Quantidade em estoque (un) *', '12');
+      await preencher(tester, 'Estoque mínimo (un)', '3');
 
       await salvar(tester);
 
       expect(find.byType(ProdutoFormPage), findsNothing);
-      expect(resultado(), {
-        'codigo': 'MRT-01',
-        'nome': 'Martelo de unha 27 mm',
-        'categoria': 'Ferramentas',
-        'unidade': 'un',
-        'preco_venda': 39.9,
-        'preco_custo': 25.5,
-        'quantidade': 12,
-        'estoque_minimo': 3,
-        'fornecedor': null,
-      });
+      final p = gravados.single;
+      expect(resultado(), same(p));
+      expect(p.codigo, 'MRT-01');
+      expect(p.nome, 'Martelo de unha 27 mm');
+      expect(p.categoria, 'Ferramentas');
+      expect(p.unidade, 'un');
+      expect(p.precoCentavos, 3990);
+      expect(p.precoCustoCentavos, 2550);
+      expect(p.quantidade, 12);
+      expect(p.estoqueMinimo, 3);
+      expect(p.fornecedor, isNull);
     });
 
-    testWidgets('na edição, preenche os campos e mantém id e criado_em', (
+    testWidgets('se o repositório recusar, mostra o erro e não fecha', (
       tester,
     ) async {
-      final resultado = await abrir(
+      await abrir(
         tester,
-        const ProdutoFormPage(
-          inicial: {
-            'id': 7,
-            'codigo': 'PRF-6',
-            'nome': 'Parafuso 6 mm',
-            'categoria': null,
-            'unidade': 'cx',
-            'preco_custo': null,
-            'preco_venda': 12.5,
-            'quantidade': 40,
-            'estoque_minimo': 10,
-            'fornecedor': 'Ciser',
-            'criado_em': '2026-12-04T10:00:00',
-          },
+        ProdutoFormPage(
+          aoSalvar: (_) async =>
+              throw StateError('Código de produto já cadastrado.'),
+        ),
+      );
+      await preencher(tester, 'Código *', 'MRT-01');
+      await preencher(tester, 'Nome *', 'Martelo');
+      await preencher(tester, 'Preço de venda (R\$) *', '10');
+
+      await salvar(tester);
+
+      expect(find.text('Código de produto já cadastrado.'), findsOneWidget);
+      expect(find.byType(ProdutoFormPage), findsOneWidget);
+      expect(find.text('Martelo'), findsOneWidget);
+    });
+
+    testWidgets('na edição, preenche os campos e mantém id e data', (
+      tester,
+    ) async {
+      final criado = DateTime.utc(2026, 12, 4, 10);
+      await abrir(
+        tester,
+        ProdutoFormPage(
+          aoSalvar: gravar,
+          inicial: Produto(
+            id: 7,
+            codigo: 'PRF-6',
+            nome: 'Parafuso 6 mm',
+            precoCentavos: 1250,
+            quantidade: 40,
+            estoqueMinimo: 10,
+            fornecedor: 'Fornecedor Exemplo',
+            criadoEm: criado,
+          ),
         ),
       );
       expect(find.text('Editar produto'), findsOneWidget);
       expect(find.text('12,50'), findsOneWidget);
       expect(find.text('Parafuso 6 mm'), findsOneWidget);
 
-      await preencher(tester, 'Quantidade em estoque *', '35');
+      await preencher(tester, 'Quantidade em estoque (un) *', '35');
       await salvar(tester);
 
-      final dados = resultado()!;
-      expect(dados['id'], 7);
-      expect(dados['criado_em'], '2026-12-04T10:00:00');
-      expect(dados['quantidade'], 35);
-      expect(dados['preco_venda'], 12.5);
-      expect(dados['unidade'], 'cx');
+      final p = gravados.single;
+      expect(p.id, 7);
+      expect(p.criadoEm, criado);
+      expect(p.quantidade, 35);
+      expect(p.precoCentavos, 1250);
+      expect(p.fornecedor, 'Fornecedor Exemplo');
     });
   });
 
   group('formulário de cliente (C07)', () {
+    late List<Cliente> gravados;
+    Future<Cliente> gravar(Cliente c) async {
+      gravados.add(c);
+      return c.copyWith(id: c.id ?? 99);
+    }
+
+    setUp(() => gravados = []);
+
     testWidgets('nome e telefone são obrigatórios', (tester) async {
-      final resultado = await abrir(tester, const ClienteFormPage());
+      await abrir(tester, ClienteFormPage(aoSalvar: gravar));
       expect(find.text('Novo cliente'), findsOneWidget);
 
       await salvar(tester);
 
       expect(find.text('Informe o nome.'), findsOneWidget);
       expect(find.text('Informe o telefone.'), findsOneWidget);
-      expect(resultado(), isNull);
+      expect(gravados, isEmpty);
     });
 
     testWidgets('e-mail preenchido precisa ser válido', (tester) async {
-      await abrir(tester, const ClienteFormPage());
-      await preencher(tester, 'Nome *', 'Seu Zé da Obra');
+      await abrir(tester, ClienteFormPage(aoSalvar: gravar));
+      await preencher(tester, 'Nome *', 'José da Obra');
       await preencher(tester, 'Telefone com DDD *', '(62) 99999-1234');
-      await preencher(tester, 'E-mail', 'ze@obra');
+      await preencher(tester, 'E-mail', 'jose@obra');
 
       await salvar(tester);
 
       expect(find.text('Digite um e-mail válido.'), findsOneWidget);
-      expect(find.byType(ClienteFormPage), findsOneWidget);
+      expect(gravados, isEmpty);
     });
 
-    testWidgets('salva e devolve os dados no formato da tabela clientes', (
+    testWidgets('salva e devolve o cliente com o id do repositório', (
       tester,
     ) async {
-      final resultado = await abrir(tester, const ClienteFormPage());
-      await preencher(tester, 'Nome *', ' Seu Zé da Obra ');
+      final resultado = await abrir(tester, ClienteFormPage(aoSalvar: gravar));
+      await preencher(tester, 'Nome *', ' José da Obra ');
       await preencher(tester, 'Telefone com DDD *', '(62) 99999-1234');
       await preencher(tester, 'Observações', 'Compra fiado');
 
       await salvar(tester);
 
-      expect(resultado(), {
-        'nome': 'Seu Zé da Obra',
-        'telefone': '(62) 99999-1234',
-        'email': null,
-        'documento': null,
-        'endereco': null,
-        'observacoes': 'Compra fiado',
-      });
+      final c = gravados.single;
+      expect(c.nome, 'José da Obra');
+      expect(c.telefone, '(62) 99999-1234');
+      expect(c.email, isNull);
+      expect(c.observacoes, 'Compra fiado');
+      expect((resultado() as Cliente).id, 99);
     });
 
-    testWidgets('na edição, mantém id e criado_em', (tester) async {
-      final resultado = await abrir(
+    testWidgets('na edição, mantém id e data', (tester) async {
+      final criado = DateTime.utc(2026, 12, 4, 10);
+      await abrir(
         tester,
-        const ClienteFormPage(
-          inicial: {
-            'id': 3,
-            'nome': 'Maria',
-            'telefone': '6232101234',
-            'email': 'maria@ex.com',
-            'documento': null,
-            'endereco': null,
-            'observacoes': null,
-            'criado_em': '2026-12-04T10:00:00',
-          },
+        ClienteFormPage(
+          aoSalvar: gravar,
+          inicial: Cliente(
+            id: 3,
+            nome: 'Maria',
+            telefone: '6232101234',
+            email: 'maria@exemplo.com',
+            criadoEm: criado,
+          ),
         ),
       );
       expect(find.text('Editar cliente'), findsOneWidget);
-      expect(find.text('maria@ex.com'), findsOneWidget);
+      expect(find.text('maria@exemplo.com'), findsOneWidget);
 
       await salvar(tester);
 
-      final dados = resultado()!;
-      expect(dados['id'], 3);
-      expect(dados['criado_em'], '2026-12-04T10:00:00');
-      expect(dados['nome'], 'Maria');
+      final c = gravados.single;
+      expect(c.id, 3);
+      expect(c.criadoEm, criado);
+      expect(c.nome, 'Maria');
     });
   });
 }

@@ -84,7 +84,7 @@ packages:
   ferragista_dominio:
     dependency: "direct main"
     description:
-      path: packages/ferragista_dominio
+      path: "packages/ferragista_dominio"
       relative: true
     source: path
     version: "0.1.0"

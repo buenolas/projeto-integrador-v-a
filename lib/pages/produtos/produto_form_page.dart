@@ -1,25 +1,28 @@
+import 'package:ferragista_dominio/produto.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../utils/formatos.dart';
 import '../../utils/validadores.dart';
 import '../../widgets/campo_texto.dart';
+import '../../widgets/mensagens.dart';
 
 /// Formulário de produto, para cadastro e edição (cartão P07).
 ///
-/// Contrato com a camada de dados (Lucas): o formulário recebe e devolve os
-/// dados no mesmo formato de `Produto.toMap()`, com os nomes das colunas da
-/// tabela `produtos` do plano (codigo, nome, categoria, unidade, preco_custo,
-/// preco_venda, quantidade, estoque_minimo, fornecedor).
+/// - Cadastro: [inicial] nulo.
+/// - Edição: [inicial] com o produto atual; id e data de cadastro são mantidos.
 ///
-/// - Cadastro: `inicial` nulo.
-/// - Edição: `inicial` com `produto.toMap()`. Campos que o formulário não
-///   mostra (id, criado_em) voltam como vieram.
+/// Os preços são digitados em reais ("39,90") e viram centavos (3990), que é
+/// como o banco do Lucas guarda dinheiro. A unidade é sempre "un", porque o
+/// banco só aceita essa unidade por enquanto.
 ///
-/// Ao salvar, fecha a tela devolvendo o mapa com `Navigator.pop`. Quem abriu
-/// a tela converte com `Produto.fromMap` e grava no repositório.
+/// [aoSalvar] grava o produto (no repositório). Se der erro, por exemplo
+/// código repetido, a mensagem aparece e a tela continua aberta com o que foi
+/// digitado. Se der certo, a tela fecha devolvendo o produto salvo.
 class ProdutoFormPage extends StatefulWidget {
-  const ProdutoFormPage({super.key, this.inicial});
+  const ProdutoFormPage({super.key, this.inicial, required this.aoSalvar});
 
-  final Map<String, Object?>? inicial;
+  final Produto? inicial;
+  final Future<void> Function(Produto produto) aoSalvar;
 
   bool get editando => inicial != null;
 
@@ -29,51 +32,55 @@ class ProdutoFormPage extends StatefulWidget {
 
 class _ProdutoFormPageState extends State<ProdutoFormPage> {
   final _form = GlobalKey<FormState>();
+  bool _salvando = false;
 
-  late final _codigo = _campo('codigo');
-  late final _nome = _campo('nome');
-  late final _categoria = _campo('categoria');
-  late final _unidade = _campo('unidade', padrao: 'un');
-  late final _precoVenda = _campoDinheiro('preco_venda');
-  late final _precoCusto = _campoDinheiro('preco_custo');
-  late final _quantidade = _campo('quantidade', padrao: '0');
-  late final _estoqueMinimo = _campo('estoque_minimo', padrao: '0');
-  late final _fornecedor = _campo('fornecedor');
-
-  TextEditingController _campo(String chave, {String padrao = ''}) {
-    final valor = widget.inicial?[chave];
-    return TextEditingController(text: valor == null ? padrao : '$valor');
-  }
-
-  /// Mostra dinheiro no jeito brasileiro: 12.5 vira "12,50".
-  TextEditingController _campoDinheiro(String chave) {
-    final valor = widget.inicial?[chave];
-    final texto = valor is num
-        ? valor.toStringAsFixed(2).replaceAll('.', ',')
-        : '';
-    return TextEditingController(text: texto);
-  }
+  late final Produto? _p = widget.inicial;
+  late final _codigo = TextEditingController(text: _p?.codigo);
+  late final _nome = TextEditingController(text: _p?.nome);
+  late final _categoria = TextEditingController(text: _p?.categoria);
+  late final _precoVenda = TextEditingController(
+    text: Formatos.centavosParaCampo(_p?.precoCentavos),
+  );
+  late final _precoCusto = TextEditingController(
+    text: Formatos.centavosParaCampo(_p?.precoCustoCentavos),
+  );
+  late final _quantidade = TextEditingController(
+    text: '${_p?.quantidade ?? 0}',
+  );
+  late final _estoqueMinimo = TextEditingController(
+    text: '${_p?.estoqueMinimo ?? 0}',
+  );
+  late final _fornecedor = TextEditingController(text: _p?.fornecedor);
 
   String? _textoOuNulo(TextEditingController c) =>
       c.text.trim().isEmpty ? null : c.text.trim();
 
-  void _salvar() {
-    if (!_form.currentState!.validate()) return;
+  Future<void> _salvar() async {
+    if (_salvando || !_form.currentState!.validate()) return;
 
-    final dados = <String, Object?>{
-      ...?widget.inicial,
-      'codigo': _codigo.text.trim(),
-      'nome': _nome.text.trim(),
-      'categoria': _textoOuNulo(_categoria),
-      'unidade': _unidade.text.trim(),
-      'preco_venda': Validadores.lerDecimal(_precoVenda.text),
-      'preco_custo': Validadores.lerDecimal(_precoCusto.text),
-      'quantidade': Validadores.lerInteiro(_quantidade.text) ?? 0,
-      'estoque_minimo': Validadores.lerInteiro(_estoqueMinimo.text) ?? 0,
-      'fornecedor': _textoOuNulo(_fornecedor),
-    };
+    final produto = Produto(
+      id: _p?.id,
+      codigo: _codigo.text.trim(),
+      nome: _nome.text.trim(),
+      categoria: _textoOuNulo(_categoria),
+      unidade: 'un',
+      precoCentavos: Validadores.lerCentavos(_precoVenda.text)!,
+      precoCustoCentavos: Validadores.lerCentavos(_precoCusto.text),
+      quantidade: Validadores.lerInteiro(_quantidade.text) ?? 0,
+      estoqueMinimo: Validadores.lerInteiro(_estoqueMinimo.text) ?? 0,
+      fornecedor: _textoOuNulo(_fornecedor),
+      criadoEm: _p?.criadoEm,
+    );
 
-    Navigator.of(context).pop(dados);
+    setState(() => _salvando = true);
+    try {
+      await widget.aoSalvar(produto);
+      if (mounted) Navigator.of(context).pop(produto);
+    } catch (erro) {
+      if (!mounted) return;
+      setState(() => _salvando = false);
+      mostrarMensagem(context, descreverErro(erro));
+    }
   }
 
   @override
@@ -82,7 +89,6 @@ class _ProdutoFormPageState extends State<ProdutoFormPage> {
       _codigo,
       _nome,
       _categoria,
-      _unidade,
       _precoVenda,
       _precoCusto,
       _quantidade,
@@ -120,12 +126,6 @@ class _ProdutoFormPageState extends State<ProdutoFormPage> {
             ),
             CampoTexto(controller: _categoria, rotulo: 'Categoria'),
             CampoTexto(
-              controller: _unidade,
-              rotulo: 'Unidade *',
-              ajuda: 'Ex.: un, pç, kg, m, cx, rolo',
-              validator: (v) => Validadores.obrigatorio(v, 'a unidade'),
-            ),
-            CampoTexto(
               controller: _precoVenda,
               rotulo: 'Preço de venda (R\$) *',
               teclado: dinheiro,
@@ -144,15 +144,17 @@ class _ProdutoFormPageState extends State<ProdutoFormPage> {
             ),
             CampoTexto(
               controller: _quantidade,
-              rotulo: 'Quantidade em estoque *',
+              rotulo: 'Quantidade em estoque (un) *',
               teclado: inteiro,
               validator: (v) =>
                   Validadores.inteiroNaoNegativo(v, 'a quantidade'),
             ),
             CampoTexto(
               controller: _estoqueMinimo,
-              rotulo: 'Estoque mínimo',
-              ajuda: 'Abaixo disso o produto aparece em "Estoque baixo"',
+              rotulo: 'Estoque mínimo (un)',
+              ajuda:
+                  'Com esta quantidade ou menos, o produto aparece em '
+                  '"Estoque baixo"',
               teclado: inteiro,
               validator: (v) => Validadores.inteiroNaoNegativo(
                 v,
@@ -163,9 +165,9 @@ class _ProdutoFormPageState extends State<ProdutoFormPage> {
             CampoTexto(controller: _fornecedor, rotulo: 'Fornecedor'),
             const SizedBox(height: 8),
             FilledButton.icon(
-              onPressed: _salvar,
+              onPressed: _salvando ? null : _salvar,
               icon: const Icon(Icons.save),
-              label: const Text('Salvar'),
+              label: Text(_salvando ? 'Salvando...' : 'Salvar'),
             ),
           ],
         ),

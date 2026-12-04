@@ -46,3 +46,7 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# Saída de build dos pacotes locais (ex.: packages/ferragista_dominio)
+packages/*/build/
+packages/*/.dart_tool/

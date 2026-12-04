@@ -19,6 +19,23 @@ abstract final class Formatos {
     return 'R\$ $sinal$milhar,${partes[1]}';
   }
 
+  /// Centavos (como o banco guarda) em reais: 3990 vira "R$ 39,90".
+  static String reaisDeCentavos(int? centavos) =>
+      centavos == null ? '—' : reais(centavos / 100);
+
+  /// Centavos no formato do campo do formulário: 3990 vira "39,90".
+  static String centavosParaCampo(int? centavos) => centavos == null
+      ? ''
+      : (centavos / 100).toStringAsFixed(2).replaceAll('.', ',');
+
+  /// Data no padrão brasileiro, no horário do aparelho: "04/12/2026".
+  static String data(DateTime? momento) {
+    if (momento == null) return '—';
+    final local = momento.toLocal();
+    String doisDigitos(int n) => n.toString().padLeft(2, '0');
+    return '${doisDigitos(local.day)}/${doisDigitos(local.month)}/${local.year}';
+  }
+
   /// Quantidade com a unidade: "12 un", "3 kg". Sem unidade, usa "un".
   static String quantidade(int quantidade, String? unidade) {
     final u = (unidade ?? '').trim();

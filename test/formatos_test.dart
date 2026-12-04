@@ -18,6 +18,25 @@ void main() {
     });
   });
 
+  group('centavos', () {
+    test('reaisDeCentavos converte o valor do banco para exibir', () {
+      expect(Formatos.reaisDeCentavos(3990), r'R$ 39,90');
+      expect(Formatos.reaisDeCentavos(123456), r'R$ 1.234,56');
+      expect(Formatos.reaisDeCentavos(null), '—');
+    });
+
+    test('centavosParaCampo preenche o formulário na edição', () {
+      expect(Formatos.centavosParaCampo(1250), '12,50');
+      expect(Formatos.centavosParaCampo(5), '0,05');
+      expect(Formatos.centavosParaCampo(null), '');
+    });
+  });
+
+  test('data usa dia/mês/ano', () {
+    expect(Formatos.data(DateTime(2026, 12, 4, 15, 30)), '04/12/2026');
+    expect(Formatos.data(null), '—');
+  });
+
   group('quantidade', () {
     test('junta número e unidade', () {
       expect(Formatos.quantidade(12, 'un'), '12 un');

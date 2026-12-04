@@ -1,25 +1,23 @@
+import 'package:ferragista_dominio/cliente.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../utils/validadores.dart';
 import '../../widgets/campo_texto.dart';
+import '../../widgets/mensagens.dart';
 
 /// Formulário de cliente, para cadastro e edição (cartão C07).
 ///
-/// Contrato com a camada de dados (Lucas): o formulário recebe e devolve os
-/// dados no mesmo formato de `Cliente.toMap()`, com os nomes das colunas da
-/// tabela `clientes` do plano (nome, telefone, email, documento, endereco,
-/// observacoes).
+/// - Cadastro: [inicial] nulo.
+/// - Edição: [inicial] com o cliente atual; id e data de cadastro são mantidos.
 ///
-/// - Cadastro: `inicial` nulo.
-/// - Edição: `inicial` com `cliente.toMap()`. Campos que o formulário não
-///   mostra (id, criado_em) voltam como vieram.
-///
-/// Ao salvar, fecha a tela devolvendo o mapa com `Navigator.pop`. Quem abriu
-/// a tela converte com `Cliente.fromMap` e grava no repositório.
+/// [aoSalvar] grava o cliente (no repositório) e devolve o cliente salvo. Se
+/// der erro, a mensagem aparece e a tela continua aberta com o que foi
+/// digitado. Se der certo, a tela fecha devolvendo o cliente salvo.
 class ClienteFormPage extends StatefulWidget {
-  const ClienteFormPage({super.key, this.inicial});
+  const ClienteFormPage({super.key, this.inicial, required this.aoSalvar});
 
-  final Map<String, Object?>? inicial;
+  final Cliente? inicial;
+  final Future<Cliente> Function(Cliente cliente) aoSalvar;
 
   bool get editando => inicial != null;
 
@@ -29,36 +27,42 @@ class ClienteFormPage extends StatefulWidget {
 
 class _ClienteFormPageState extends State<ClienteFormPage> {
   final _form = GlobalKey<FormState>();
+  bool _salvando = false;
 
-  late final _nome = _campo('nome');
-  late final _telefone = _campo('telefone');
-  late final _email = _campo('email');
-  late final _documento = _campo('documento');
-  late final _endereco = _campo('endereco');
-  late final _observacoes = _campo('observacoes');
-
-  TextEditingController _campo(String chave) {
-    final valor = widget.inicial?[chave];
-    return TextEditingController(text: valor == null ? '' : '$valor');
-  }
+  late final Cliente? _c = widget.inicial;
+  late final _nome = TextEditingController(text: _c?.nome);
+  late final _telefone = TextEditingController(text: _c?.telefone);
+  late final _email = TextEditingController(text: _c?.email);
+  late final _documento = TextEditingController(text: _c?.documento);
+  late final _endereco = TextEditingController(text: _c?.endereco);
+  late final _observacoes = TextEditingController(text: _c?.observacoes);
 
   String? _textoOuNulo(TextEditingController c) =>
       c.text.trim().isEmpty ? null : c.text.trim();
 
-  void _salvar() {
-    if (!_form.currentState!.validate()) return;
+  Future<void> _salvar() async {
+    if (_salvando || !_form.currentState!.validate()) return;
 
-    final dados = <String, Object?>{
-      ...?widget.inicial,
-      'nome': _nome.text.trim(),
-      'telefone': _telefone.text.trim(),
-      'email': _textoOuNulo(_email),
-      'documento': _textoOuNulo(_documento),
-      'endereco': _textoOuNulo(_endereco),
-      'observacoes': _textoOuNulo(_observacoes),
-    };
+    final cliente = Cliente(
+      id: _c?.id,
+      nome: _nome.text.trim(),
+      telefone: _telefone.text.trim(),
+      email: _textoOuNulo(_email),
+      documento: _textoOuNulo(_documento),
+      endereco: _textoOuNulo(_endereco),
+      observacoes: _textoOuNulo(_observacoes),
+      criadoEm: _c?.criadoEm,
+    );
 
-    Navigator.of(context).pop(dados);
+    setState(() => _salvando = true);
+    try {
+      final salvo = await widget.aoSalvar(cliente);
+      if (mounted) Navigator.of(context).pop(salvo);
+    } catch (erro) {
+      if (!mounted) return;
+      setState(() => _salvando = false);
+      mostrarMensagem(context, descreverErro(erro));
+    }
   }
 
   @override
@@ -115,9 +119,9 @@ class _ClienteFormPageState extends State<ClienteFormPage> {
             ),
             const SizedBox(height: 8),
             FilledButton.icon(
-              onPressed: _salvar,
+              onPressed: _salvando ? null : _salvar,
               icon: const Icon(Icons.save),
-              label: const Text('Salvar'),
+              label: Text(_salvando ? 'Salvando...' : 'Salvar'),
             ),
           ],
         ),
