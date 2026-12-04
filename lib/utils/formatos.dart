@@ -1,0 +1,54 @@
+/// Formatos de exibição usados nas listas, no detalhe e na busca.
+///
+/// Testes em `test/formatos_test.dart`.
+abstract final class Formatos {
+  /// Dinheiro no padrão brasileiro: 1234.5 vira "R$ 1.234,50".
+  /// Sem valor, mostra um traço.
+  static String reais(num? valor) {
+    if (valor == null) return '—';
+    final partes = valor.toStringAsFixed(2).split('.');
+    final inteiro = partes[0].replaceFirst('-', '');
+    final sinal = valor < 0 ? '-' : '';
+
+    final milhar = StringBuffer();
+    for (var i = 0; i < inteiro.length; i++) {
+      final restantes = inteiro.length - i;
+      milhar.write(inteiro[i]);
+      if (restantes > 1 && restantes % 3 == 1) milhar.write('.');
+    }
+    return 'R\$ $sinal$milhar,${partes[1]}';
+  }
+
+  /// Quantidade com a unidade: "12 un", "3 kg". Sem unidade, usa "un".
+  static String quantidade(int quantidade, String? unidade) {
+    final u = (unidade ?? '').trim();
+    return '$quantidade ${u.isEmpty ? 'un' : u}';
+  }
+
+  /// Regra do estoque baixo (cartões E01 e E02): quantidade menor ou igual
+  /// ao estoque mínimo.
+  static bool estoqueBaixo({required int quantidade, required int minimo}) =>
+      quantidade <= minimo;
+
+  /// Busca simples: [texto] contém [busca], sem diferenciar maiúsculas e
+  /// acentos ("votoran" encontra "Votorán").
+  static bool contem(String? texto, String busca) {
+    final b = _normalizar(busca);
+    if (b.isEmpty) return true;
+    if (texto == null) return false;
+    return _normalizar(texto).contains(b);
+  }
+
+  static const _comAcento = 'áàâãäéèêëíìîïóòôõöúùûüçñ';
+  static const _semAcento = 'aaaaaeeeeiiiiooooouuuucn';
+
+  static String _normalizar(String texto) {
+    final minusculo = texto.trim().toLowerCase();
+    final saida = StringBuffer();
+    for (final letra in minusculo.split('')) {
+      final i = _comAcento.indexOf(letra);
+      saida.write(i == -1 ? letra : _semAcento[i]);
+    }
+    return saida.toString();
+  }
+}
