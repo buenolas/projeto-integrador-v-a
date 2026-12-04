@@ -31,6 +31,10 @@ ThemeData temaDoBalcao() {
 
   // Botões grandes, fáceis de tocar no balcão, com a fonte do próprio tema.
   return base.copyWith(
+    floatingActionButtonTheme: const FloatingActionButtonThemeData(
+      backgroundColor: CoresDoBalcao.laranja,
+      foregroundColor: Colors.white,
+    ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
         backgroundColor: CoresDoBalcao.laranja,

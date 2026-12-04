@@ -1,18 +1,49 @@
+import 'package:ferragista_dominio/insercao.dart';
+import 'package:ferragista_dominio/sqlite_repositories.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:path/path.dart' as caminhos;
+import 'package:sqflite/sqflite.dart' show getDatabasesPath;
 
+import 'data/ferragista_database.dart';
 import 'pages/home_page.dart';
 import 'tema.dart';
 
-void main() {
-  runApp(const CadernoDoBalcaoApp());
+/// Abre o banco SQLite do aparelho uma única vez e entrega os repositórios
+/// às telas, como pede o guia do Lucas
+/// (packages/ferragista_dominio/GUIA_TELAS.md).
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  final helper = criarDatabaseHelper();
+  final arquivo = caminhos.join(
+    await getDatabasesPath(),
+    'caderno_do_balcao.db',
+  );
+
+  runApp(
+    CadernoDoBalcaoApp(
+      produtos: ProdutosSqlite(helper: helper, path: arquivo),
+      clientes: ClientesSqlite(helper: helper, path: arquivo),
+    ),
+  );
 }
 
 /// Raiz do aplicativo "Caderno do Balcão".
 ///
 /// Metáfora do XP: o app é o caderno do balcão, ou seja, o que o dono da
 /// ferragem anotava no papel agora fica no celular.
+///
+/// Recebe os repositórios por parâmetro: no aparelho, os do SQLite; nos
+/// testes, os em memória do pacote do Lucas.
 class CadernoDoBalcaoApp extends StatelessWidget {
-  const CadernoDoBalcaoApp({super.key});
+  const CadernoDoBalcaoApp({
+    super.key,
+    required this.produtos,
+    required this.clientes,
+  });
+
+  final RepositorioProdutos produtos;
+  final RepositorioClientes clientes;
 
   @override
   Widget build(BuildContext context) {
@@ -20,7 +51,7 @@ class CadernoDoBalcaoApp extends StatelessWidget {
       title: 'Caderno do Balcão',
       debugShowCheckedModeBanner: false,
       theme: temaDoBalcao(),
-      home: const HomePage(),
+      home: HomePage(produtos: produtos, clientes: clientes),
     );
   }
 }

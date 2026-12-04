@@ -1,3 +1,4 @@
+import 'package:ferragista_dominio/insercao.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'clientes/clientes_lista_page.dart';
@@ -8,7 +9,11 @@ import 'produtos/produtos_lista_page.dart';
 ///
 /// Cada botão abre a tela correspondente: Produtos, Clientes e Estoque baixo.
 class HomePage extends StatelessWidget {
-  const HomePage({super.key});
+  const HomePage({super.key, required this.produtos, required this.clientes});
+
+  /// Repositórios do Lucas, repassados para as telas de cada botão.
+  final RepositorioProdutos produtos;
+  final RepositorioClientes clientes;
 
   void _abrir(BuildContext context, Widget tela) {
     Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => tela));
@@ -53,19 +58,28 @@ class HomePage extends StatelessWidget {
                   ),
                   const SizedBox(height: 40),
                   FilledButton.icon(
-                    onPressed: () => _abrir(context, const ProdutosListaPage()),
+                    onPressed: () => _abrir(
+                      context,
+                      ProdutosListaPage(repositorio: produtos),
+                    ),
                     icon: const Icon(Icons.inventory_2),
                     label: const Text('Produtos'),
                   ),
                   const SizedBox(height: 16),
                   FilledButton.icon(
-                    onPressed: () => _abrir(context, const ClientesListaPage()),
+                    onPressed: () => _abrir(
+                      context,
+                      ClientesListaPage(repositorio: clientes),
+                    ),
                     icon: const Icon(Icons.people),
                     label: const Text('Clientes'),
                   ),
                   const SizedBox(height: 16),
                   FilledButton.icon(
-                    onPressed: () => _abrir(context, const EstoqueBaixoPage()),
+                    onPressed: () => _abrir(
+                      context,
+                      EstoqueBaixoPage(repositorio: produtos),
+                    ),
                     icon: const Icon(Icons.warning_amber),
                     label: const Text('Estoque baixo'),
                   ),

@@ -31,6 +31,23 @@ void main() {
     });
   });
 
+  group('lerCentavos', () {
+    test(
+      'converte reais digitados em centavos, sem erro de arredondamento',
+      () {
+        expect(Validadores.lerCentavos('39,90'), 3990);
+        expect(Validadores.lerCentavos('0.1'), 10);
+        expect(Validadores.lerCentavos('19,99'), 1999);
+        expect(Validadores.lerCentavos('7'), 700);
+      },
+    );
+
+    test('devolve null para vazio ou inválido', () {
+      expect(Validadores.lerCentavos(''), isNull);
+      expect(Validadores.lerCentavos('dez'), isNull);
+    });
+  });
+
   group('valorNaoNegativo', () {
     test('obrigatório: recusa vazio, inválido e negativo', () {
       expect(

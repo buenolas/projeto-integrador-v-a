@@ -19,6 +19,13 @@ abstract final class Validadores {
     return double.tryParse(texto);
   }
 
+  /// Converte reais digitados em centavos, como o banco guarda:
+  /// "39,90" vira 3990. Devolve `null` para vazio ou texto inválido.
+  static int? lerCentavos(String? valor) {
+    final reais = lerDecimal(valor);
+    return reais == null ? null : (reais * 100).round();
+  }
+
   /// Converte o texto em número inteiro. Devolve `null` se não for inteiro.
   static int? lerInteiro(String? valor) => int.tryParse((valor ?? '').trim());
 

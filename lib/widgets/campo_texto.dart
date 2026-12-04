@@ -37,6 +37,7 @@ class CampoTexto extends StatelessWidget {
         decoration: InputDecoration(
           labelText: rotulo,
           helperText: ajuda,
+          helperMaxLines: 2,
           border: const OutlineInputBorder(),
         ),
         validator: validator,
