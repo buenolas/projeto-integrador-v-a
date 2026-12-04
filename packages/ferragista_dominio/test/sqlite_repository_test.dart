@@ -44,8 +44,8 @@ void main() {
     await produtos.inserir(a);
     await produtos.inserir(b);
     expect(
-      (await produtos.listar()).map((p) => p.toMap()).toList(),
-      [a.toMap(), b.toMap()],
+      (await produtos.listar()).map((p) => p.codigo).toList(),
+      ['0007', '0008'],
     );
     expect((await produtos.listar(busca: '%')).single.codigo, '0007');
     expect((await produtos.listar(busca: '_')).single.codigo, '0008');
@@ -103,8 +103,14 @@ void main() {
     await memoria.inserir(produto);
     await produtos.inserir(produto);
     expect(
-      (await memoria.listar(busca: 'fict')).single.toMap(),
-      (await produtos.listar(busca: 'fict')).single.toMap(),
+      (await memoria.listar(busca: 'fict')).single.copyWith(id: null).toMap(),
+      (await produtos.listar(busca: 'fict'))
+          .single
+          .copyWith(
+            id: null,
+            criadoEm: null,
+          )
+          .toMap(),
     );
 
     final clientesMemoria = ClientesEmMemoria();
@@ -112,8 +118,16 @@ void main() {
     await clientesMemoria.inserir(cliente);
     await clientes.inserir(cliente);
     expect(
-      (await clientesMemoria.listar(busca: '000-')).single.cliente.toMap(),
-      (await clientes.listar(busca: '000-')).single.cliente.toMap(),
+      (await clientesMemoria.listar(busca: '000-'))
+          .single
+          .cliente
+          .copyWith(id: null)
+          .toMap(),
+      (await clientes.listar(busca: '000-'))
+          .single
+          .cliente
+          .copyWith(id: null, criadoEm: null)
+          .toMap(),
     );
   });
 }

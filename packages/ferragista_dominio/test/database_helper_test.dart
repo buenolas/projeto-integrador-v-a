@@ -85,6 +85,78 @@ void main() {
     db = await helper.open(path: path);
     expect(await db.query('clientes'), hasLength(1));
     expect((await db.query('clientes')).single['telefone'], '0007');
-    expect(await db.getVersion(), 1);
+    expect(await db.getVersion(), 2);
+  });
+
+  test('migra schema v1 preservando IDs e valores salvos', () async {
+    final path = '${pasta.path}/v1-existente.db';
+    final antigo = await databaseFactoryFfi.openDatabase(
+      path,
+      options: OpenDatabaseOptions(
+        version: 1,
+        onCreate: (db, version) async {
+          await db.execute('''
+            CREATE TABLE produtos (
+              id INTEGER PRIMARY KEY AUTOINCREMENT,
+              codigo TEXT NOT NULL UNIQUE CHECK (length(trim(codigo)) > 0),
+              nome TEXT NOT NULL CHECK (length(trim(nome)) > 0),
+              categoria TEXT,
+              unidade TEXT NOT NULL DEFAULT 'un',
+              preco_custo_centavos INTEGER NOT NULL DEFAULT 0
+                CHECK (typeof(preco_custo_centavos) = 'integer' AND preco_custo_centavos >= 0),
+              preco_venda_centavos INTEGER NOT NULL DEFAULT 0
+                CHECK (typeof(preco_venda_centavos) = 'integer' AND preco_venda_centavos >= 0),
+              quantidade INTEGER NOT NULL DEFAULT 0
+                CHECK (typeof(quantidade) = 'integer' AND quantidade >= 0),
+              estoque_minimo INTEGER NOT NULL DEFAULT 0
+                CHECK (typeof(estoque_minimo) = 'integer' AND estoque_minimo >= 0),
+              fornecedor TEXT,
+              criado_em TEXT NOT NULL
+            )
+          ''');
+          await db.execute('''
+            CREATE TABLE clientes (
+              id INTEGER PRIMARY KEY AUTOINCREMENT,
+              nome TEXT NOT NULL,
+              telefone TEXT NOT NULL,
+              email TEXT,
+              documento TEXT,
+              endereco TEXT,
+              observacoes TEXT,
+              criado_em TEXT NOT NULL
+            )
+          ''');
+        },
+      ),
+    );
+    await antigo.insert('produtos', {
+      'id': 41,
+      'codigo': '0041',
+      'nome': 'Item preservado',
+      'unidade': 'un',
+      'preco_custo_centavos': 15,
+      'preco_venda_centavos': 30,
+      'quantidade': 7,
+      'estoque_minimo': 2,
+      'criado_em': '2026-01-02T03:04:05.000Z',
+    });
+    await antigo.insert('clientes', {
+      'id': 52,
+      'nome': 'Cliente preservado',
+      'telefone': '0052',
+      'criado_em': '2026-01-02T03:04:05.000Z',
+    });
+    await antigo.close();
+
+    final db = await helper.open(path: path);
+    final produto = (await db.query('produtos')).single;
+    final cliente = (await db.query('clientes')).single;
+    expect(await db.getVersion(), 2);
+    expect(produto['id'], 41);
+    expect(produto['codigo'], '0041');
+    expect(produto['preco_venda_centavos'], 30);
+    expect(produto['criado_em'], '2026-01-02T03:04:05.000Z');
+    expect(cliente['id'], 52);
+    expect(cliente['telefone'], '0052');
   });
 }

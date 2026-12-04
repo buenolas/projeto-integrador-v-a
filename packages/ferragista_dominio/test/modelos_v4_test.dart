@@ -58,8 +58,9 @@ void main() {
     expect(Cliente.fromMap(cliente.toMap()).toMap(), cliente.toMap());
   });
 
-  test('SQLite persiste campos v4, edição mantém ID e criado_em e reabre', () async {
-    final inserido = await produtos.inserir(Produto(
+  test('SQLite persiste campos v4, edição mantém ID e criado_em e reabre',
+      () async {
+    await produtos.inserir(Produto(
       codigo: '0007',
       nome: 'Parafuso',
       categoria: 'Fixadores',
@@ -69,21 +70,24 @@ void main() {
       estoqueMinimo: 2,
       fornecedor: 'Fornecedor fictício',
     ));
+    final inserido = (await produtos.listar()).single;
     expect(inserido.id, isNotNull);
     expect(inserido.criadoEm, isNotNull);
-    expect(await produtos.atualizar(Produto(
-      id: inserido.id,
-      codigo: inserido.codigo,
-      nome: 'Parafuso alterado',
-      categoria: 'Ferragens',
-      unidade: 'un',
-      precoCustoCentavos: 150,
-      precoCentavos: 275,
-      quantidade: 8,
-      estoqueMinimo: 3,
-      fornecedor: 'Outro fornecedor fictício',
-      criadoEm: DateTime.utc(2000),
-    )), isTrue);
+    expect(
+        await produtos.atualizar(Produto(
+          id: inserido.id,
+          codigo: inserido.codigo,
+          nome: 'Parafuso alterado',
+          categoria: 'Ferragens',
+          unidade: 'un',
+          precoCustoCentavos: 150,
+          precoCentavos: 275,
+          quantidade: 8,
+          estoqueMinimo: 3,
+          fornecedor: 'Outro fornecedor fictício',
+          criadoEm: DateTime.utc(2000),
+        )),
+        isTrue);
     final editado = (await produtos.listar()).single;
     expect(editado.id, inserido.id);
     expect(editado.criadoEm, inserido.criadoEm);
@@ -95,7 +99,8 @@ void main() {
     expect((await produtos.listar()).single.toMap(), editado.toMap());
   });
 
-  test('SQLite persiste cliente opcional, valida email e preserva ao editar', () async {
+  test('SQLite persiste cliente opcional, valida email e preserva ao editar',
+      () async {
     final criado = await clientes.inserir(const Cliente(
       nome: 'Pessoa fictícia',
       telefone: '000-123',
@@ -105,33 +110,46 @@ void main() {
       observacoes: 'Observação de teste',
     ));
     final atual = await clientes.listar();
-    expect(criado.id, actual: greaterThan(0));
+    expect(criado.id, greaterThan(0));
     expect(atual.single.cliente.email, 'pessoa@teste.invalid');
-    expect(await clientes.atualizar(criado.copyWith(telefone: '000-999')), isTrue);
+    expect(
+        await clientes.atualizar(criado.copyWith(telefone: '000-999')), isTrue);
     final atualizado = (await clientes.listar()).single;
     expect(atualizado.id, criado.id);
     expect(atualizado.cliente.documento, 'DOC-TESTE');
     expect(atualizado.cliente.telefone, '000-999');
+    expect(atualizado.cliente.criadoEm, criado.criadoEm);
+    await helper.close();
+    helper = DatabaseHelper(factory: databaseFactoryFfi);
+    clientes = ClientesSqlite(helper: helper, path: '${temp.path}/v4.db');
+    final reaberto = (await clientes.listar()).single;
+    expect(reaberto.id, criado.id);
+    expect(reaberto.cliente.criadoEm, criado.criadoEm);
+    expect(reaberto.cliente.email, 'pessoa@teste.invalid');
     await expectLater(
-      clientes.inserir(const Cliente(nome: 'Teste', telefone: '001', email: 'ruim')),
+      clientes.inserir(
+          const Cliente(nome: 'Teste', telefone: '001', email: 'ruim')),
       throwsArgumentError,
     );
   });
 
   test('unidade fora de un e dinheiro negativo são recusados', () async {
-    await expectLater(produtos.inserir(const Produto(
-      codigo: 'BAD',
-      nome: 'Item fictício',
-      precoCentavos: 0,
-      quantidade: 0,
-      unidade: 'kg',
-    )), throwsArgumentError);
-    await expectLater(produtos.inserir(const Produto(
-      codigo: 'BAD2',
-      nome: 'Item fictício',
-      precoCentavos: -1,
-      quantidade: 0,
-    )), throwsArgumentError);
+    await expectLater(
+        produtos.inserir(const Produto(
+          codigo: 'BAD',
+          nome: 'Item fictício',
+          precoCentavos: 0,
+          quantidade: 0,
+          unidade: 'kg',
+        )),
+        throwsArgumentError);
+    await expectLater(
+        produtos.inserir(const Produto(
+          codigo: 'BAD2',
+          nome: 'Item fictício',
+          precoCentavos: -1,
+          quantidade: 0,
+        )),
+        throwsArgumentError);
   });
 }
-

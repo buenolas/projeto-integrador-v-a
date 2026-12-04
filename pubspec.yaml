@@ -36,7 +36,10 @@ dependencies:
   # Use with the CupertinoIcons class for iOS style icons.
   cupertino_icons: ^1.0.8
   sqflite: ^2.4.6
+  sqflite_common: ^2.5.17
   path: ^1.9.1
+  ferragista_dominio:
+    path: packages/ferragista_dominio
 
 dev_dependencies:
   flutter_test:

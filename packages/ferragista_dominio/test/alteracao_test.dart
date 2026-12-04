@@ -41,7 +41,7 @@ void main() {
     final depois = await repo.listar();
     expect(depois.first.id, id);
     expect(depois.first.cliente.toMap(),
-        {...cliente.toMap(), 'telefone': ' (00) 000-02 '});
+        {...cliente.toMap(), 'id': id, 'telefone': ' (00) 000-02 '});
     expect(depois.last, antes.last);
     expect(await repo.excluir(id), isTrue);
     expect(await repo.listar(), [antes.last]);
