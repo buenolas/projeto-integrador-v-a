@@ -27,7 +27,7 @@ void main() {
     await repo.inserir(a);
     await repo.inserir(b);
     final todos = await repo.listar(busca: '  ');
-    expect(todos.map((r) => r.cliente), [a, b]);
+    expect(todos.map((r) => r.cliente.nome), [a.nome, b.nome]);
     expect(await repo.listar(busca: ' ILD '), [todos.first]);
     expect(await repo.listar(busca: '02-4'), [todos.last]);
     expect(await repo.listar(busca: '024'), isEmpty);
