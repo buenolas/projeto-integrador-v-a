@@ -82,6 +82,9 @@ Os testes do app incluem:
 | `produtos_fluxo_test.dart`, `clientes_fluxo_test.dart` | Fluxos completos, do cadastro à exclusão, como o usuário faria |
 | `integracao_sqlite_test.dart` | O que as telas gravam é aceito pelo SQLite real |
 
+O teste de aceitação com o dono da ferragem segue o roteiro em
+[`docs/teste-de-aceitacao.md`](docs/teste-de-aceitacao.md).
+
 ## Estrutura do projeto
 
 ```
