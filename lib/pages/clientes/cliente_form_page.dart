@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../utils/validadores.dart';
 import '../../widgets/campo_texto.dart';
 import '../../widgets/mensagens.dart';
+import '../../widgets/protecao_de_saida.dart';
 
 /// Formulário de cliente, para cadastro e edição (cartão C07).
 ///
@@ -82,48 +83,58 @@ class _ClienteFormPageState extends State<ClienteFormPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(widget.editando ? 'Editar cliente' : 'Novo cliente'),
-      ),
-      body: Form(
-        key: _form,
-        child: ListView(
-          padding: const EdgeInsets.all(16),
-          children: [
-            CampoTexto(
-              controller: _nome,
-              rotulo: 'Nome *',
-              validator: (v) => Validadores.obrigatorio(v, 'o nome'),
-            ),
-            CampoTexto(
-              controller: _telefone,
-              rotulo: 'Telefone com DDD *',
-              ajuda: 'Ex.: (62) 99999-1234',
-              teclado: TextInputType.phone,
-              validator: Validadores.telefone,
-            ),
-            CampoTexto(
-              controller: _email,
-              rotulo: 'E-mail',
-              teclado: TextInputType.emailAddress,
-              validator: Validadores.email,
-            ),
-            CampoTexto(controller: _documento, rotulo: 'CPF ou CNPJ'),
-            CampoTexto(controller: _endereco, rotulo: 'Endereço', linhas: 2),
-            CampoTexto(
-              controller: _observacoes,
-              rotulo: 'Observações',
-              ajuda: 'Ex.: compra fiado, prefere entrega',
-              linhas: 3,
-            ),
-            const SizedBox(height: 8),
-            FilledButton.icon(
-              onPressed: _salvando ? null : _salvar,
-              icon: const Icon(Icons.save),
-              label: Text(_salvando ? 'Salvando...' : 'Salvar'),
-            ),
-          ],
+    return ProtecaoDeSaida(
+      campos: [_nome, _telefone, _email, _documento, _endereco, _observacoes],
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(widget.editando ? 'Editar cliente' : 'Novo cliente'),
+        ),
+        body: Form(
+          key: _form,
+          child: ListView(
+            padding: const EdgeInsets.all(16),
+            children: [
+              CampoTexto(
+                controller: _nome,
+                rotulo: 'Nome *',
+                maiusculas: TextCapitalization.words,
+                validator: (v) => Validadores.obrigatorio(v, 'o nome'),
+              ),
+              CampoTexto(
+                controller: _telefone,
+                rotulo: 'Telefone com DDD *',
+                ajuda: 'Ex.: (62) 99999-1234',
+                teclado: TextInputType.phone,
+                validator: Validadores.telefone,
+              ),
+              CampoTexto(
+                controller: _email,
+                rotulo: 'E-mail',
+                teclado: TextInputType.emailAddress,
+                validator: Validadores.email,
+              ),
+              CampoTexto(controller: _documento, rotulo: 'CPF ou CNPJ'),
+              CampoTexto(
+                controller: _endereco,
+                rotulo: 'Endereço',
+                linhas: 2,
+                maiusculas: TextCapitalization.sentences,
+              ),
+              CampoTexto(
+                controller: _observacoes,
+                rotulo: 'Observações',
+                ajuda: 'Ex.: compra fiado, prefere entrega',
+                linhas: 3,
+                maiusculas: TextCapitalization.sentences,
+              ),
+              const SizedBox(height: 8),
+              FilledButton.icon(
+                onPressed: _salvando ? null : _salvar,
+                icon: const Icon(Icons.save),
+                label: Text(_salvando ? 'Salvando...' : 'Salvar'),
+              ),
+            ],
+          ),
         ),
       ),
     );

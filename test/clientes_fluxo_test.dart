@@ -32,6 +32,22 @@ void main() {
     expect(find.text('(62) 98888-7777'), findsOneWidget);
   });
 
+  testWidgets('telefone digitado só com números aparece formatado', (
+    tester,
+  ) async {
+    await abrirApp(tester);
+    await tocar(tester, 'Clientes');
+    await tocar(tester, 'Novo cliente');
+    await preencher(tester, 'Nome *', 'Construtora Exemplo');
+    await preencher(tester, 'Telefone com DDD *', '62988887777');
+    await tocar(tester, 'Salvar');
+
+    // Na lista e no detalhe.
+    expect(find.text('(62) 98888-7777'), findsOneWidget);
+    await tocar(tester, 'Construtora Exemplo');
+    expect(find.text('(62) 98888-7777'), findsOneWidget);
+  });
+
   testWidgets('C06: busca por nome sem acento e por números do telefone', (
     tester,
   ) async {

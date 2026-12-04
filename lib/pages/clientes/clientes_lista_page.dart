@@ -122,7 +122,7 @@ class _ClientesListaPageState extends State<ClientesListaPage> {
             child: Text(c.nome.trim().characters.first.toUpperCase()),
           ),
           title: Text(c.nome),
-          subtitle: Text(c.telefone),
+          subtitle: Text(Formatos.telefone(c.telefone)),
           trailing: const Icon(Icons.chevron_right),
         );
       },

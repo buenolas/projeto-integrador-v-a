@@ -239,4 +239,111 @@ void main() {
       expect(c.nome, 'Maria');
     });
   });
+
+  group('voltar sem salvar', () {
+    testWidgets('formulário sem mudanças fecha direto', (tester) async {
+      await abrir(tester, ProdutoFormPage(aoSalvar: (_) async {}));
+
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+
+      expect(find.text('Descartar alterações?'), findsNothing);
+      expect(find.byType(ProdutoFormPage), findsNothing);
+    });
+
+    testWidgets('com algo digitado, pergunta antes de descartar', (
+      tester,
+    ) async {
+      final gravados = <Produto>[];
+      await abrir(
+        tester,
+        ProdutoFormPage(aoSalvar: (p) async => gravados.add(p)),
+      );
+      await preencher(tester, 'Nome *', 'Martelo');
+      await tester.pump();
+
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      expect(find.text('Descartar alterações?'), findsOneWidget);
+
+      // Continuar editando: o que foi digitado continua lá.
+      await tester.tap(find.text('Continuar editando'));
+      await tester.pumpAndSettle();
+      expect(find.byType(ProdutoFormPage), findsOneWidget);
+      expect(find.text('Martelo'), findsOneWidget);
+
+      // Descartar: fecha sem gravar.
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Descartar'));
+      await tester.pumpAndSettle();
+      expect(find.byType(ProdutoFormPage), findsNothing);
+      expect(gravados, isEmpty);
+    });
+
+    testWidgets('na edição do cliente, mudar um campo também pergunta', (
+      tester,
+    ) async {
+      await abrir(
+        tester,
+        ClienteFormPage(
+          aoSalvar: (c) async => c,
+          inicial: const Cliente(id: 1, nome: 'Maria', telefone: '6232101234'),
+        ),
+      );
+      await preencher(tester, 'Observações', 'Compra fiado');
+      await tester.pump();
+
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      expect(find.text('Descartar alterações?'), findsOneWidget);
+    });
+
+    testWidgets('depois de salvar, fecha sem perguntar', (tester) async {
+      await abrir(tester, ClienteFormPage(aoSalvar: (c) async => c));
+      await preencher(tester, 'Nome *', 'José da Obra');
+      await preencher(tester, 'Telefone com DDD *', '62999991234');
+
+      await salvar(tester);
+
+      expect(find.text('Descartar alterações?'), findsNothing);
+      expect(find.byType(ClienteFormPage), findsNothing);
+    });
+  });
+
+  testWidgets('teclado: nome do produto com maiúscula e código em maiúsculas', (
+    tester,
+  ) async {
+    TextCapitalization capitalizacao(String rotulo) => tester
+        .widget<TextField>(
+          find.descendant(
+            of: find.widgetWithText(TextFormField, rotulo),
+            matching: find.byType(TextField),
+          ),
+        )
+        .textCapitalization;
+
+    await abrir(tester, ProdutoFormPage(aoSalvar: (_) async {}));
+    expect(capitalizacao('Código *'), TextCapitalization.characters);
+    expect(capitalizacao('Nome *'), TextCapitalization.sentences);
+    expect(capitalizacao('Preço de venda (R\$) *'), TextCapitalization.none);
+  });
+
+  testWidgets('teclado: nome do cliente com maiúscula em cada palavra', (
+    tester,
+  ) async {
+    TextCapitalization capitalizacao(String rotulo) => tester
+        .widget<TextField>(
+          find.descendant(
+            of: find.widgetWithText(TextFormField, rotulo),
+            matching: find.byType(TextField),
+          ),
+        )
+        .textCapitalization;
+
+    await abrir(tester, ClienteFormPage(aoSalvar: (c) async => c));
+    expect(capitalizacao('Nome *'), TextCapitalization.words);
+    expect(capitalizacao('E-mail'), TextCapitalization.none);
+    expect(capitalizacao('Observações'), TextCapitalization.sentences);
+  });
 }
