@@ -138,6 +138,18 @@ const _clientesFicticios = <Cliente>[
   ),
 ];
 
+/// Pares exatos gravados pela primeira versão da demonstração.
+///
+/// Não remove nem altera os registros antigos; apenas os reconhece como os
+/// mesmos exemplos com a grafia atualizada.
+const _chavesClientesLegadas = <String, String>{
+  'cliente demonstracao 01|00000000001': 'cliente demonstração 01|00000000001',
+  'cliente demonstracao 02|00000000002': 'cliente demonstração 02|00000000002',
+  'cliente demonstracao 03|00000000003': 'cliente demonstração 03|00000000003',
+  'cliente demonstracao 04|00000000004': 'cliente demonstração 04|00000000004',
+  'cliente demonstracao 05|00000000005': 'cliente demonstração 05|00000000005',
+};
+
 /// Insere exemplos fictícios sem modificar registros existentes.
 ///
 /// Códigos DEMO-P e pares de nome/telefone dos clientes identificam apenas
@@ -160,9 +172,13 @@ Future<ResultadoCargaDemonstracao> carregarDadosDemonstracao({
   String chaveCliente(Cliente cliente) =>
       '${cliente.nome.trim().toLowerCase()}|${cliente.telefone.trim()}';
 
-  final clientesExistentes = (await clientes.listar())
-      .map((registro) => chaveCliente(registro.cliente))
-      .toSet();
+  final clientesExistentes = <String>{};
+  for (final registro in await clientes.listar()) {
+    final chave = chaveCliente(registro.cliente);
+    clientesExistentes.add(chave);
+    final equivalenteAtual = _chavesClientesLegadas[chave];
+    if (equivalenteAtual != null) clientesExistentes.add(equivalenteAtual);
+  }
   var clientesAdicionados = 0;
   for (final cliente in _clientesFicticios) {
     if (!clientesExistentes.add(chaveCliente(cliente))) continue;
