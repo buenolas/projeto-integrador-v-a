@@ -1,6 +1,6 @@
 # Caderno do Balcão
 
-Aplicativo Flutter para o dono de uma ferragem cadastrar **produtos** e
+Aplicativo Flutter pensado para o dono de uma ferragem cadastrar **produtos** e
 **clientes** e controlar o **estoque**, com os dados guardados num banco
 **SQLite** no próprio celular.
 
@@ -10,12 +10,15 @@ PUC Goiás, feito com a metodologia **XP (Extreme Programming)**.
 > **Metáfora do XP:** o app é o "caderno do balcão". O que o dono da ferragem
 > anotava no papel agora fica no celular.
 
+> **Sobre o parceiro:** não houve parceria com uma organização real. O
+> contexto da ferragem é um cenário simulado pela equipe.
+
 ## Equipe
 
 | Integrante | Papel |
 |---|---|
 | Hugo Leonardo Cardoso Moisés | Telas e implementação do app |
-| Lucas Bueno | Banco de dados, repositórios e contato com a ferragem |
+| Lucas Bueno | Banco de dados e repositórios |
 | João Vitor Bueno | Relatório e vídeo de apresentação |
 
 Quadro Kanban do projeto (cartões, iterações e responsáveis):
@@ -48,8 +51,8 @@ alterado. Códigos `DEMO-P` e pares nome/telefone já existentes no banco de
 demonstração são ignorados, sem atualização nem exclusão. Preços ficam em
 centavos e estoques em unidades inteiras. Os telefones são claramente fictícios
 e os e-mails usam o domínio reservado `.test`. A ação pode ser repetida para
-completar uma carga parcial. É esse ambiente que o vídeo e o teste com o
-ferragista usam.
+completar uma carga parcial. É esse ambiente que o vídeo e o roteiro de
+teste de aceitação usam.
 
 ## Requisitos
 
@@ -109,7 +112,7 @@ Os testes do app incluem:
 | `produtos_fluxo_test.dart`, `clientes_fluxo_test.dart` | Fluxos completos, do cadastro à exclusão, como o usuário faria |
 | `integracao_sqlite_test.dart` | O que as telas gravam é aceito pelo SQLite real |
 
-O teste de aceitação com o dono da ferragem segue o roteiro em
+O roteiro de teste de aceitação, preparado mas não aplicado, está em
 [`docs/teste-de-aceitacao.md`](docs/teste-de-aceitacao.md).
 
 ## Estrutura do projeto
