@@ -1,5 +1,8 @@
 # Teste de aceitação com o ferragista (cartão Q02)
 
+> **Status:** roteiro preparado, mas não aplicado. Não houve parceiro real;
+> o contexto da ferragem é um cenário simulado.
+
 Roteiro para o Hugo e o Lucas aplicarem com o dono da ferragem. O objetivo é
 ver se o app resolve o problema dele no dia a dia e anotar o que precisa
 mudar. O resultado vai para o relatório (cartão R05, do João Vitor).
